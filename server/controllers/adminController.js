@@ -193,3 +193,199 @@ exports.getSlots = async (req, res) => {
   } catch (error) {
     res.status(500).json({ message: 'Server error', error: error.message });
   }
+};
+
+exports.createSlot = async (req, res) => {
+  try {
+    const slot = await Slot.create(req.body);
+    res.status(201).json({ success: true, data: slot });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+exports.deleteSlot = async (req, res) => {
+  try {
+    const slot = await Slot.findByIdAndDelete(req.params.id);
+    if (!slot) {
+      return res.status(404).json({ message: 'Slot not found' });
+    }
+    res.status(200).json({ success: true, message: 'Slot deleted' });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+// ==========================================
+// ⭐ FEEDBACKS & LOGS MANAGEMENT APIs
+// ==========================================
+
+exports.getFeedbacks = async (req, res) => {
+  try {
+    const feedbacks = await Feedback.find().populate('company', 'companyName');
+    res.status(200).json({ success: true, data: feedbacks });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+exports.getActivityLogs = async (req, res) => {
+  try {
+    const logs = await ActivityLog.find()
+      .populate('user', 'name email role')
+      .sort({ createdAt: -1 })
+      .limit(100);
+    res.status(200).json({ success: true, data: logs });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+exports.getSystemSettings = async (req, res) => {
+  try {
+    let datesSetting = await SystemSetting.findOne({ key: 'hirovate_dates' });
+    if (!datesSetting) {
+      datesSetting = await SystemSetting.create({
+        key: 'hirovate_dates',
+        value: {
+          startDate: '2027-03-30',
+          endDate: '2027-03-31',
+          eventName: 'Hirovate 2027',
+          organizer: 'Hirovate Technologies'
+        }
+      });
+    }
+    res.status(200).json({ success: true, data: datesSetting.value });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+exports.updateSystemSettings = async (req, res) => {
+  try {
+    const { startDate, endDate, eventName, organizer } = req.body;
+    let datesSetting = await SystemSetting.findOneAndUpdate(
+      { key: 'hirovate_dates' },
+      {
+        value: { startDate, endDate, eventName, organizer }
+      },
+      { new: true, upsert: true }
+    );
+
+    // Log the transaction
+    await ActivityLog.create({
+      user: req.user.id,
+      action: 'SYSTEM_SETTINGS_UPDATE',
+      details: `Updated Hirovate Config to: ${eventName} (${startDate} to ${endDate})`
+    });
+
+    res.status(200).json({ success: true, data: datesSetting.value });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+// ==========================================
+// 🏛️ ORGANIZER MANAGEMENT (SUPER ADMIN)
+// ==========================================
+
+exports.getOrganizers = async (req, res) => {
+  try {
+    const { status } = req.query;
+    const filter = {};
+    if (status) {
+      filter.status = status;
+    }
+
+    const organizers = await Organizer.find(filter).populate('user', 'name email phone status isVerified');
+    res.status(200).json({ success: true, data: organizers });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+exports.updateOrganizerStatus = async (req, res) => {
+  try {
+    const { status, note } = req.body;
+    const organizer = await Organizer.findById(req.params.id);
+    if (!organizer) {
+      return res.status(404).json({ message: 'Organizer profile not found' });
+    }
+
+    organizer.status = status;
+    if (note) organizer.moreInfoNote = note;
+    await organizer.save();
+
+    // Map organizer status to User status for authentication gating
+    let userStatus = 'pending';
+    if (status === 'approved') userStatus = 'approved';
+    else if (status === 'rejected') userStatus = 'rejected';
+    else if (status === 'more_info') userStatus = 'pending';
+
+    await User.findByIdAndUpdate(organizer.user, { status: userStatus });
+
+    // Log the action
+    await ActivityLog.create({
+      user: req.user.id,
+      action: 'ORGANIZER_STATUS_UPDATE',
+      details: `Updated organizer "${organizer.orgName}" status to: ${status}. User status updated to: ${userStatus}.`
+    });
+
+    res.status(200).json({ success: true, data: organizer });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+// ==========================================
+// 🏛️ JOBFEST APPROVALS (SUPER ADMIN)
+// ==========================================
+
+exports.getAdminJobFests = async (req, res) => {
+  try {
+    const { status } = req.query;
+    const filter = {};
+    if (status) {
+      filter.status = status;
+    }
+
+    const jobFests = await JobFest.find(filter).populate('organizer', 'name email phone');
+    res.status(200).json({ success: true, data: jobFests });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+exports.updateJobFestStatus = async (req, res) => {
+  try {
+    const { status, approvalNotes } = req.body;
+    const jobFest = await JobFest.findById(req.params.id);
+    if (!jobFest) {
+      return res.status(404).json({ message: 'JobFest not found' });
+    }
+
+    jobFest.status = status;
+    if (approvalNotes) jobFest.approvalNotes = approvalNotes;
+    await jobFest.save();
+
+    // Send notification to the Organizer (user account)
+    await Notification.create({
+      user: jobFest.organizer,
+      title: `JobFest "${jobFest.title}" updated`,
+      message: `Your JobFest "${jobFest.title}" status has been set to: ${status}. Admin notes: ${approvalNotes || 'None'}`,
+      type: status === 'Live' ? 'success' : 'warning',
+      jobFestId: jobFest._id
+    });
+
+    await ActivityLog.create({
+      user: req.user.id,
+      action: 'JOBFEST_STATUS_UPDATE',
+      details: `Super Admin set JobFest "${jobFest.title}" status to: ${status}`
+    });
+
+    res.status(200).json({ success: true, data: jobFest });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
