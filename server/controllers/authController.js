@@ -115,3 +115,121 @@ exports.verifyOTP = async (req, res) => {
 
 // @desc    Login user
 // @route   POST /api/auth/login
+// @access  Public
+exports.login = async (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    if (!email || !password) {
+      return res.status(400).json({ message: 'Please provide email and password' });
+    }
+
+    const user = await User.findOne({ email }).select('+password');
+
+    if (!user || !(await user.matchPassword(password))) {
+      return res.status(401).json({ message: 'Invalid credentials' });
+    }
+
+    // Bypass status check for admins
+    if (user.role !== 'admin') {
+      if (!user.isVerified) {
+        return res.status(403).json({ message: 'Account not verified via OTP. Please verify your account.' });
+      }
+      if (user.status === 'pending') {
+        return res.status(403).json({ message: 'Account is waiting for Admin approval. Please try again later.' });
+      }
+      if (user.status === 'rejected') {
+        return res.status(403).json({ message: 'Account has been rejected by Admin.' });
+      }
+      if (user.status === 'blocked') {
+        return res.status(403).json({ message: 'Account has been blocked. Contact support.' });
+      }
+    }
+
+    const token = generateToken(user._id);
+
+    res.status(200).json({
+      success: true,
+      token,
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        status: user.status
+      }
+    });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+// @desc    Get current logged in user
+// @route   GET /api/auth/me
+// @access  Private
+exports.getMe = async (req, res) => {
+  try {
+    const user = await User.findById(req.user.id);
+    res.status(200).json({ success: true, user });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+// @desc    Forgot Password
+// @route   POST /api/auth/forgot-password
+// @access  Public
+exports.forgotPassword = async (req, res) => {
+  try {
+    const { email } = req.body;
+    const user = await User.findOne({ email });
+
+    if (!user) {
+      return res.status(404).json({ message: 'There is no user with that email' });
+    }
+
+    const otp = generateOTP();
+    const hashedOtp = crypto.createHash('sha256').update(otp).digest('hex');
+
+    user.resetPasswordOtp = hashedOtp;
+    user.resetPasswordExpire = Date.now() + 10 * 60 * 1000;
+    await user.save({ validateBeforeSave: false });
+
+    const message = `Your Hirovate password reset OTP is: ${otp}. It is valid for 10 minutes.`;
+    console.log(`\n🔑 [Password Reset OTP] User: ${user.email} | OTP: ${otp}\n`);
+    await sendEmail({ email: user.email, subject: 'Hirovate - Password Reset', message });
+
+    res.status(200).json({ success: true, message: 'Password reset OTP sent to email' });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+// @desc    Reset Password
+// @route   POST /api/auth/reset-password
+// @access  Public
+exports.resetPassword = async (req, res) => {
+  try {
+    const { email, otp, newPassword } = req.body;
+
+    const user = await User.findOne({ email });
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    const hashedOtp = crypto.createHash('sha256').update(otp).digest('hex');
+
+    if (user.resetPasswordOtp !== hashedOtp || user.resetPasswordExpire < Date.now()) {
+      return res.status(400).json({ message: 'Invalid or expired OTP' });
+    }
+
+    user.password = newPassword;
+    user.resetPasswordOtp = undefined;
+    user.resetPasswordExpire = undefined;
+    await user.save();
+
+    res.status(200).json({ success: true, message: 'Password reset successfully. You can now login.' });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
