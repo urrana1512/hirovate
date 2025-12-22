@@ -301,3 +301,306 @@ exports.deleteJobFest = async (req, res) => {
 
     await ActivityLog.create({
       user: req.user.id,
+      action: 'JOBFEST_DELETE',
+      details: `Deleted JobFest "${jf.title}"`
+    });
+
+    res.status(200).json({ success: true, message: 'JobFest deleted successfully' });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+// ==========================================
+// 🏢 COMPANY APPLICATIONS MANAGEMENT
+// ==========================================
+
+exports.getCompanyApplications = async (req, res) => {
+  try {
+    // Make sure jobFest belongs to organizer
+    const jf = await JobFest.findOne({ _id: req.params.jobFestId, organizer: req.user.id });
+    if (!jf) {
+      return res.status(404).json({ message: 'JobFest not found' });
+    }
+
+    const applications = await JobFestCompanyApplication.find({ jobFest: req.params.jobFestId })
+      .populate('company')
+      .populate('recruiter', 'name email phone');
+
+    res.status(200).json({ success: true, data: applications });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+exports.updateCompanyApplicationStatus = async (req, res) => {
+  try {
+    const app = await JobFestCompanyApplication.findById(req.params.appId)
+      .populate('jobFest')
+      .populate('company');
+    if (!app) {
+      return res.status(404).json({ message: 'Company application not found' });
+    }
+
+    // Verify ownership of the JobFest
+    if (app.jobFest.organizer.toString() !== req.user.id) {
+      return res.status(403).json({ message: 'Unauthorized action' });
+    }
+
+    const { status, rejectionReason } = req.body;
+    app.status = status;
+    if (status === 'rejected') {
+      app.rejectionReason = rejectionReason || 'Does not match event requirements';
+    }
+
+    await app.save();
+
+    // Create a notification for the recruiter
+    await Notification.create({
+      user: app.recruiter,
+      title: status === 'approved' ? 'JobFest Application Approved!' : 'JobFest Application Declined',
+      message: status === 'approved' 
+        ? `Your application for "${app.jobFest.title}" has been approved! You can now participate and schedule queues.`
+        : `Your application for "${app.jobFest.title}" was rejected. Reason: ${app.rejectionReason}`,
+      type: status === 'approved' ? 'success' : 'error',
+      jobFestId: app.jobFest._id
+    });
+
+    await ActivityLog.create({
+      user: req.user.id,
+      action: 'JOBFEST_COMPANY_APP_STATUS',
+      details: `Set company application for ${app.company.companyName} to ${status}`
+    });
+
+    res.status(200).json({ success: true, data: app });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+// ==========================================
+// 🏢 PARTICIPATING COMPANIES LIST
+// ==========================================
+
+exports.getParticipatingCompanies = async (req, res) => {
+  try {
+    const jf = await JobFest.findOne({ _id: req.params.jobFestId, organizer: req.user.id });
+    if (!jf) {
+      return res.status(404).json({ message: 'JobFest not found' });
+    }
+
+    const approvedApps = await JobFestCompanyApplication.find({
+      jobFest: req.params.jobFestId,
+      status: 'approved'
+    }).populate('company');
+
+    // Enrich with queue status if available
+    const enriched = await Promise.all(approvedApps.map(async app => {
+      const activeQueues = await InterviewQueue.find({
+        company: app.company._id,
+        jobFestId: req.params.jobFestId
+      });
+      
+      let queueStatus = 'Not Started';
+      if (activeQueues.some(q => q.queueStatus === 'active')) {
+        queueStatus = 'In Progress';
+      } else if (activeQueues.length > 0 && activeQueues.every(q => q.queueStatus === 'completed')) {
+        queueStatus = 'Completed';
+      }
+
+      return {
+        ...app.toObject(),
+        queueStatus
+      };
+    }));
+
+    res.status(200).json({ success: true, data: enriched });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+exports.removeParticipatingCompany = async (req, res) => {
+  try {
+    const app = await JobFestCompanyApplication.findById(req.params.appId).populate('jobFest').populate('company');
+    if (!app) {
+      return res.status(404).json({ message: 'Company application not found' });
+    }
+
+    if (app.jobFest.organizer.toString() !== req.user.id) {
+      return res.status(403).json({ message: 'Unauthorized' });
+    }
+
+    const { reason } = req.body;
+    app.status = 'rejected';
+    app.rejectionReason = reason || 'Removed by Organizer';
+    await app.save();
+
+    await Notification.create({
+      user: app.recruiter,
+      title: 'Removed from JobFest',
+      message: `You have been removed from "${app.jobFest.title}". Reason: ${app.rejectionReason}`,
+      type: 'warning',
+      jobFestId: app.jobFest._id
+    });
+
+    res.status(200).json({ success: true, message: 'Company removed from JobFest successfully' });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+// ==========================================
+// 👨‍🎓 STUDENT REGISTRATIONS
+// ==========================================
+
+exports.getStudentRegistrations = async (req, res) => {
+  try {
+    const jf = await JobFest.findOne({ _id: req.params.jobFestId, organizer: req.user.id });
+    if (!jf) {
+      return res.status(404).json({ message: 'JobFest not found' });
+    }
+
+    const registrations = await JobFestStudentRegistration.find({ jobFest: req.params.jobFestId })
+      .populate('student', '-password');
+
+    const enriched = await Promise.all(registrations.map(async reg => {
+      const profile = await StudentProfile.findOne({ user: reg.student._id });
+      // Calculate applications count for this student scoped under this JobFest
+      const appliedCount = await Application.countDocuments({
+        student: reg.student._id,
+        jobFestId: req.params.jobFestId
+      });
+
+      return {
+        ...reg.toObject(),
+        profile,
+        appliedCount
+      };
+    }));
+
+    res.status(200).json({ success: true, data: enriched });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+// ==========================================
+// 📊 LIVE QUEUE MONITOR & ANALYTICS
+// ==========================================
+
+exports.getLiveQueueMonitor = async (req, res) => {
+  try {
+    const jf = await JobFest.findOne({ _id: req.params.jobFestId, organizer: req.user.id });
+    if (!jf) {
+      return res.status(404).json({ message: 'JobFest not found' });
+    }
+
+    // Find all active queues for this JobFest
+    const queues = await InterviewQueue.find({ jobFestId: req.params.jobFestId })
+      .populate('company', 'companyName logoUrl')
+      .populate('job', 'title')
+      .populate({
+        path: 'currentCandidate',
+        populate: { path: 'student', select: 'name email phone' }
+      });
+
+    const queueDetails = await Promise.all(queues.map(async q => {
+      const waitCount = await QueueParticipant.countDocuments({ queue: q._id, interviewStatus: 'waiting' });
+      const completedCount = await QueueParticipant.countDocuments({ queue: q._id, interviewStatus: 'completed' });
+      const absentCount = await QueueParticipant.countDocuments({ queue: q._id, interviewStatus: 'absent' });
+
+      return {
+        queueId: q._id,
+        companyName: q.company?.companyName,
+        logoUrl: q.company?.logoUrl,
+        jobTitle: q.job?.title,
+        status: q.queueStatus,
+        venue: q.venue,
+        currentCandidate: q.currentCandidate ? {
+          name: q.currentCandidate.student?.name,
+          email: q.currentCandidate.student?.email,
+          position: q.currentCandidate.queuePosition
+        } : null,
+        remainingCount: waitCount,
+        completedCount,
+        absentCount,
+        estimatedWaitTime: q.estimatedWaitTime
+      };
+    }));
+
+    res.status(200).json({ success: true, data: queueDetails });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+exports.getAnalytics = async (req, res) => {
+  try {
+    const jf = await JobFest.findOne({ _id: req.params.jobFestId, organizer: req.user.id });
+    if (!jf) {
+      return res.status(404).json({ message: 'JobFest not found' });
+    }
+
+    // 1. Registrations over time (last 7 days counts)
+    const registrations = await JobFestStudentRegistration.find({ jobFest: req.params.jobFestId });
+    const regDates = {};
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      const dateStr = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      regDates[dateStr] = 0;
+    }
+
+    registrations.forEach(r => {
+      const dateStr = new Date(r.registrationDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      if (regDates[dateStr] !== undefined) {
+        regDates[dateStr]++;
+      }
+    });
+
+    const registrationTrend = Object.keys(regDates).map(date => ({
+      date,
+      count: regDates[date]
+    }));
+
+    // 2. Company participation breakdown by industry
+    const companyApps = await JobFestCompanyApplication.find({
+      jobFest: req.params.jobFestId,
+      status: 'approved'
+    }).populate('company');
+
+    const industries = {};
+    companyApps.forEach(app => {
+      const ind = app.company?.industry || 'Other';
+      industries[ind] = (industries[ind] || 0) + 1;
+    });
+
+    const industryMix = Object.keys(industries).map(ind => ({
+      name: ind,
+      value: industries[ind]
+    }));
+
+    // 3. Applications vs Selections ratio
+    const totalApps = await Application.countDocuments({ jobFestId: req.params.jobFestId });
+    const selections = await Application.countDocuments({ jobFestId: req.params.jobFestId, status: 'selected' });
+    const rejections = await Application.countDocuments({ jobFestId: req.params.jobFestId, status: 'rejected' });
+    const scheduled = await Application.countDocuments({ jobFestId: req.params.jobFestId, status: 'interview_scheduled' });
+
+    res.status(200).json({
+      success: true,
+      data: {
+        registrationTrend,
+        industryMix,
+        recruitmentStats: {
+          totalApps,
+          selections,
+          rejections,
+          scheduled
+        }
+      }
+    });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
