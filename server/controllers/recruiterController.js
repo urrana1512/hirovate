@@ -301,3 +301,307 @@ exports.deleteJob = async (req, res) => {
     }
     res.status(200).json({ success: true, message: 'Job deleted successfully' });
   } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+// ==========================================
+// 🎟 SLOT MANAGEMENT APIs
+// ==========================================
+
+exports.getSlots = async (req, res) => {
+  try {
+    const company = await getCompanyByUserId(req.user.id);
+    if (!company) {
+      return res.status(404).json({ message: 'Company profile not found' });
+    }
+    const slots = await Slot.find({ company: company._id }).sort({ date: 1 });
+    res.status(200).json({ success: true, data: slots });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+exports.createSlot = async (req, res) => {
+  try {
+    const company = await getCompanyByUserId(req.user.id);
+    if (!company) {
+      return res.status(404).json({ message: 'Company profile not found' });
+    }
+
+    // Validate slot timing against company overall attendance hours
+    if (req.body.date && req.body.startTime && req.body.endTime) {
+      const slotDateStr = new Date(req.body.date).toISOString().split('T')[0];
+      
+      const compAvail = company.attendanceTimings?.find(a => 
+        new Date(a.date).toISOString().split('T')[0] === slotDateStr
+      );
+
+      if (!compAvail || !compAvail.attending) {
+        return res.status(400).json({ 
+          message: `Your company is not scheduled to attend Hirovate on ${slotDateStr}. Please update your Attendance timings in profile setup first.` 
+        });
+      }
+
+      const compStart = parseTimeToMinutes(compAvail.startTime);
+      const compEnd = parseTimeToMinutes(compAvail.endTime);
+      const slotStart = parseTimeToMinutes(req.body.startTime);
+      const slotEnd = parseTimeToMinutes(req.body.endTime);
+
+      if (slotStart < compStart || slotEnd > compEnd) {
+        return res.status(400).json({ 
+          message: `Slot timing (${req.body.startTime} — ${req.body.endTime}) must fall within your company's overall attendance hours (${compAvail.startTime} — ${compAvail.endTime}).` 
+        });
+      }
+    }
+
+    const newSlot = await Slot.create({
+      ...req.body,
+      company: company._id
+    });
+    res.status(201).json({ success: true, data: newSlot });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+exports.deleteSlot = async (req, res) => {
+  try {
+    const company = await getCompanyByUserId(req.user.id);
+    if (!company) {
+      return res.status(404).json({ message: 'Company profile not found' });
+    }
+    const slot = await Slot.findOneAndDelete({ _id: req.params.id, company: company._id });
+    if (!slot) {
+      return res.status(404).json({ message: 'Slot not found or unauthorized' });
+    }
+    res.status(200).json({ success: true, message: 'Slot deleted successfully' });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+// ==========================================
+// 👨‍🎓 APPLICANTS & INTERVIEW MANAGEMENT APIs
+// ==========================================
+
+exports.getApplicants = async (req, res) => {
+  try {
+    const company = await getCompanyByUserId(req.user.id);
+    if (!company) {
+      return res.status(404).json({ message: 'Company profile not found' });
+    }
+    const applications = await Application.find({ company: company._id })
+      .populate('student', 'name email phone')
+      .populate('slot')
+      .populate('job');
+
+    const enriched = await Promise.all(applications.map(async app => {
+      if (app.student) {
+        const studentProfile = await StudentProfile.findOne({ user: app.student._id });
+        return { ...app.toObject(), studentProfile };
+      }
+      return app.toObject();
+    }));
+
+    res.status(200).json({ success: true, data: enriched });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+exports.updateApplicantStatus = async (req, res) => {
+  try {
+    const company = await getCompanyByUserId(req.user.id);
+    if (!company) {
+      return res.status(404).json({ message: 'Company profile not found' });
+    }
+    const application = await Application.findOneAndUpdate(
+      { _id: req.params.id, company: company._id },
+      { status: req.body.status },
+      { new: true }
+    );
+    if (!application) {
+      return res.status(404).json({ message: 'Application not found or unauthorized' });
+    }
+
+    try {
+      if (req.body.status === 'applied') {
+        await Notification.create({
+          user: application.student,
+          title: 'Decision Pending',
+          message: `Your application status for ${company.companyName} is now set to Pending. Recruiters are evaluating your details and will get back to you shortly!`,
+          type: 'warning'
+        });
+      } else {
+        const statusTitle = req.body.status === 'shortlisted' ? 'Shortlisted' : req.body.status === 'selected' ? 'Selected' : 'Rejected';
+        const statusType = req.body.status === 'selected' ? 'success' : req.body.status === 'rejected' ? 'error' : 'info';
+        await Notification.create({
+          user: application.student,
+          title: `Application ${statusTitle}`,
+          message: `Your application status for ${company.companyName} has been updated to: ${statusTitle}.`,
+          type: statusType
+        });
+      }
+    } catch (notifErr) {
+      console.error('Failed to create notification:', notifErr.message);
+    }
+
+    res.status(200).json({ success: true, data: application });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+// @desc    Get all scheduled interviews
+// @route   GET /api/recruiter/interviews
+// @access  Private/Recruiter
+exports.getInterviews = async (req, res) => {
+  try {
+    const company = await getCompanyByUserId(req.user.id);
+    if (!company) {
+      return res.status(404).json({ message: 'Company profile not found' });
+    }
+    const interviews = await Interview.find({ company: company._id })
+      .populate('student', 'name email phone')
+      .populate('application');
+    res.status(200).json({ success: true, data: interviews });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+// @desc    Create/Schedule an interview round
+// @route   POST /api/recruiter/interviews
+// @access  Private/Recruiter
+exports.createInterview = async (req, res) => {
+  try {
+    const company = await getCompanyByUserId(req.user.id);
+    if (!company) {
+      return res.status(404).json({ message: 'Company profile not found' });
+    }
+    const interview = await Interview.create({
+      ...req.body,
+      company: company._id
+    });
+    res.status(201).json({ success: true, data: interview });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+// ==========================================
+// ⭐ SUBMIT FEEDBACK REPORT
+// ==========================================
+
+exports.createPlatformFeedback = async (req, res) => {
+  try {
+    const company = await getCompanyByUserId(req.user.id);
+    if (!company) {
+      return res.status(404).json({ message: 'Company profile not found' });
+    }
+    const feedback = await Feedback.create({
+      ...req.body,
+      company: company._id
+    });
+    res.status(201).json({ success: true, data: feedback });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+// @desc    Toggle company recruitment closed status
+// @route   PUT /api/recruiter/toggle-status
+// @access  Private/Recruiter
+exports.toggleCompanyStatus = async (req, res) => {
+  try {
+    const company = await getCompanyByUserId(req.user.id);
+    if (!company) {
+      return res.status(404).json({ message: 'Company profile not found' });
+    }
+
+    const newStatus = company.status === 'hiring_closed' ? 'active' : 'hiring_closed';
+    company.status = newStatus;
+    await company.save();
+
+    // If company closed, automatically close all their active jobs
+    if (newStatus === 'hiring_closed') {
+      await Job.updateMany({ company: company._id }, { status: 'closed' });
+    }
+
+    res.status(200).json({ success: true, data: company });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+// ==========================================
+// 🏢 JOBFEST INTERACTIONS (RECRUITER)
+// ==========================================
+
+exports.browseJobFests = async (req, res) => {
+  try {
+    const list = await JobFest.find({ status: 'Live' }).sort({ startDate: 1 });
+    
+    // Enrich with count of companies already participating
+    const enriched = await Promise.all(list.map(async jf => {
+      const companiesCount = await JobFestCompanyApplication.countDocuments({ jobFest: jf._id, status: 'approved' });
+      return {
+        ...jf.toObject(),
+        companiesCount
+      };
+    }));
+
+    res.status(200).json({ success: true, data: enriched });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+exports.applyToJobFest = async (req, res) => {
+  try {
+    const company = await getCompanyByUserId(req.user.id);
+    if (!company) {
+      return res.status(404).json({ message: 'Company profile not found' });
+    }
+
+    const { jobFestId, rolesOffered, reason, verificationDocsUrl } = req.body;
+
+    const existingApp = await JobFestCompanyApplication.findOne({ jobFest: jobFestId, company: company._id });
+    if (existingApp) {
+      return res.status(400).json({ message: 'You have already applied to participate in this JobFest' });
+    }
+
+    const app = await JobFestCompanyApplication.create({
+      jobFest: jobFestId,
+      company: company._id,
+      recruiter: req.user.id,
+      rolesOffered,
+      reason,
+      verificationDocsUrl,
+      status: 'pending'
+    });
+
+    res.status(201).json({ success: true, data: app });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+exports.getMyJobFestApplications = async (req, res) => {
+  try {
+    const company = await getCompanyByUserId(req.user.id);
+    if (!company) {
+      return res.status(404).json({ message: 'Company profile not found' });
+    }
+
+    const list = await JobFestCompanyApplication.find({ company: company._id })
+      .populate('jobFest')
+      .sort({ createdAt: -1 });
+
+    res.status(200).json({ success: true, data: list });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
