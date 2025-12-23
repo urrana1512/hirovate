@@ -224,3 +224,229 @@ exports.callNextCandidate = async (req, res) => {
       data: queue
     });
   } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+// @desc    Skip candidate and delay by one position
+// @route   POST /api/queue/skip
+// @access  Private/Recruiter (Company)
+exports.skipCandidate = async (req, res) => {
+  try {
+    const { queueId } = req.body;
+    const queue = await InterviewQueue.findById(queueId);
+    if (!queue) {
+      return res.status(404).json({ message: 'Queue not found' });
+    }
+
+    // Fetch waiting candidates
+    const waiting = await QueueParticipant.find({
+      queue: queue._id,
+      interviewStatus: { $in: ['waiting', 'turn_near'] }
+    }).sort({ queuePosition: 1 });
+
+    if (waiting.length < 2) {
+      return res.status(400).json({ message: 'Cannot skip, not enough waiting candidates' });
+    }
+
+    // Swap position indices of index 0 and 1
+    const first = waiting[0];
+    const second = waiting[1];
+
+    const tempPos = first.queuePosition;
+    first.queuePosition = second.queuePosition;
+    first.interviewStatus = 'waiting';
+    second.queuePosition = tempPos;
+    second.interviewStatus = 'turn_near';
+
+    await first.save();
+    await second.save();
+
+    broadcastQueueUpdate(req, queue.company, queue.job);
+
+    res.status(200).json({
+      success: true,
+      message: 'Candidate delayed successfully!'
+    });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+// @desc    Mark candidate absent / missed
+// @route   POST /api/queue/absent
+// @access  Private/Recruiter (Company)
+exports.markAbsent = async (req, res) => {
+  try {
+    const { queueId } = req.body;
+    const queue = await InterviewQueue.findById(queueId);
+    if (!queue) {
+      return res.status(404).json({ message: 'Queue not found' });
+    }
+
+    if (queue.currentCandidate) {
+      const active = await QueueParticipant.findById(queue.currentCandidate);
+      if (active) {
+        active.interviewStatus = 'absent';
+        active.queuePosition = 0;
+        await active.save();
+
+        const studentUser = await User.findById(active.student);
+        if (studentUser) {
+          await InterviewNotification.create({
+            student: active.student,
+            type: 'missed',
+            message: `You missed your scheduled turn. Please report to the recruiters if you are still present.`
+          });
+        }
+      }
+      queue.currentCandidate = null;
+      await queue.save();
+    }
+
+    // Promote the next candidate automatically
+    broadcastQueueUpdate(req, queue.company, queue.job);
+
+    res.status(200).json({
+      success: true,
+      message: 'Candidate marked absent. Move forward to call next applicant.'
+    });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+// @desc    Toggle Pause/Resume interview queue
+// @route   PUT /api/queue/toggle
+// @access  Private/Recruiter (Company)
+exports.toggleQueueSession = async (req, res) => {
+  try {
+    const { queueId, status } = req.body; // status: 'active' or 'paused'
+    const queue = await InterviewQueue.findByIdAndUpdate(queueId, { queueStatus: status }, { new: true });
+    
+    if (!queue) {
+      return res.status(404).json({ message: 'Queue not found' });
+    }
+
+    broadcastQueueUpdate(req, queue.company, queue.job);
+
+    res.status(200).json({
+      success: true,
+      message: `Queue session set to: ${status}`,
+      data: queue
+    });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+// @desc    Get live queue metrics for active student
+// @route   GET /api/queue/student
+// @access  Private/Student
+exports.getStudentLiveQueue = async (req, res) => {
+  try {
+    const participant = await QueueParticipant.findOne({
+      student: req.user.id,
+      interviewStatus: { $in: ['waiting', 'turn_near', 'current'] }
+    });
+
+    if (!participant) {
+      return res.status(200).json({ success: true, data: null });
+    }
+
+    const queue = await InterviewQueue.findById(participant.queue)
+      .populate('company')
+      .populate('job')
+      .populate({
+        path: 'currentCandidate',
+        populate: { path: 'student', select: 'name' }
+      });
+
+    // Count waiting list ahead of this student
+    const aheadCount = await QueueParticipant.countDocuments({
+      queue: queue._id,
+      interviewStatus: { $in: ['waiting', 'turn_near'] },
+      queuePosition: { $lt: participant.queuePosition }
+    });
+
+    res.status(200).json({
+      success: true,
+      data: {
+        participant,
+        queue,
+        aheadCount,
+        estimatedWaitMinutes: aheadCount * 15
+      }
+    });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+// @desc    Get live queue workspace for recruiter
+// @route   GET /api/queue/recruiter/:jobId
+// @access  Private/Recruiter (Company)
+exports.getRecruiterQueueDashboard = async (req, res) => {
+  try {
+    const company = await CompanyProfile.findOne({ user: req.user.id });
+    if (!company) {
+      return res.status(404).json({ message: 'Company profile not found' });
+    }
+
+    const queue = await InterviewQueue.findOne({ company: company._id, job: req.params.jobId })
+      .populate('job')
+      .populate({
+        path: 'currentCandidate',
+        populate: { path: 'student', select: 'name email phone' }
+      });
+
+    if (!queue) {
+      return res.status(200).json({ success: true, data: null });
+    }
+
+    // Get queue participants
+    const participants = await QueueParticipant.find({ queue: queue._id })
+      .populate('student', 'name email phone')
+      .populate('studentProfile', 'cgpa courseName courseGrade');
+
+    const totalInterviewed = participants.filter(p => p.interviewStatus === 'completed').length;
+    const totalAbsent = participants.filter(p => p.interviewStatus === 'absent').length;
+    const totalWaiting = participants.filter(p => ['waiting', 'turn_near'].includes(p.interviewStatus)).length;
+
+    // Queue efficiency analytics
+    const completionRatio = participants.length > 0 
+      ? Math.round((totalInterviewed / participants.length) * 100) 
+      : 100;
+
+    res.status(200).json({
+      success: true,
+      data: {
+        queue,
+        participants,
+        analytics: {
+          totalWaiting,
+          totalInterviewed,
+          totalAbsent,
+          completionRatio,
+          averageWaitTime: 15 // Average minutes per candidate
+        }
+      }
+    });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+// @desc    Get student in-app notifications
+// @route   GET /api/queue/notifications
+// @access  Private/Student
+exports.getQueueNotifications = async (req, res) => {
+  try {
+    const notifications = await InterviewNotification.find({ student: req.user.id })
+      .sort({ createdAt: -1 })
+      .limit(10);
+    res.status(200).json({ success: true, data: notifications });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
