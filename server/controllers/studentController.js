@@ -268,3 +268,273 @@ exports.changePassword = async (req, res) => {
     if (!user || !(await user.matchPassword(currentPassword))) {
       return res.status(401).json({ message: 'Invalid current password' });
     }
+
+    user.password = newPassword;
+    await user.save();
+
+    res.status(200).json({ success: true, message: 'Password updated successfully' });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+// @desc    Analyze resume (Mock AI)
+// @route   POST /api/student/resume-analyze
+// @access  Private/Student
+exports.analyzeResume = async (req, res) => {
+  try {
+    const { resumeText } = req.body;
+    
+    // Simulate ATS & keyword matching
+    const score = Math.floor(Math.random() * 30) + 60; // 60-90
+    const suggestions = [
+      'Add more quantifiable impact metrics (e.g., increased performance by 20%)',
+      'Integrate keywords like Docker, AWS, or CI/CD to enhance ATS visibility',
+      'Refine the professional summary to highlight core technical expertise'
+    ];
+
+    // Update student's resume score in DB
+    await StudentProfile.findOneAndUpdate(
+      { user: req.user.id },
+      { resumeScore: score },
+      { new: true }
+    );
+
+    res.status(200).json({
+      success: true,
+      data: {
+        score,
+        suggestions,
+        atsMatch: 'Good',
+        keywordsFound: ['React', 'Node.js', 'Express', 'MongoDB', 'JavaScript']
+      }
+    });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+// @desc    Get all active job/internship openings
+// @route   GET /api/student/jobs
+// @access  Private/Student
+exports.getActiveJobs = async (req, res) => {
+  try {
+    const jobs = await Job.find({ status: 'active' }).populate('company');
+    res.status(200).json({ success: true, data: jobs });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+// ==========================================
+// 🏢 JOBFEST INTERACTIONS (STUDENT)
+// ==========================================
+
+exports.browseJobFests = async (req, res) => {
+  try {
+    const list = await JobFest.find({ status: 'Live' }).sort({ startDate: 1 });
+    
+    // Check if current student is registered for each JobFest
+    const enriched = await Promise.all(list.map(async jf => {
+      const isRegistered = await JobFestStudentRegistration.exists({ jobFest: jf._id, student: req.user.id });
+      const companiesCount = await JobFestCompanyApplication.countDocuments({ jobFest: jf._id, status: 'approved' });
+      return {
+        ...jf.toObject(),
+        isRegistered: !!isRegistered,
+        companiesCount
+      };
+    }));
+
+    res.status(200).json({ success: true, data: enriched });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+exports.registerForJobFest = async (req, res) => {
+  try {
+    const { course, graduationYear, cgpa, skills, interestTags } = req.body;
+    const jobFestId = req.params.id;
+
+    if (!course || !graduationYear || !cgpa) {
+      return res.status(400).json({ message: 'Course, Graduation Year, and CGPA are required to enroll.' });
+    }
+
+    const jf = await JobFest.findById(jobFestId);
+    if (!jf) {
+      return res.status(404).json({ message: 'JobFest not found' });
+    }
+
+    if (jf.status !== 'Live') {
+      return res.status(400).json({ message: 'Can only register for Live JobFests' });
+    }
+
+    // Check capacity
+    const registeredCount = await JobFestStudentRegistration.countDocuments({ jobFest: jobFestId });
+    if (jf.capacity?.maxStudents && registeredCount >= jf.capacity.maxStudents) {
+      return res.status(400).json({ message: 'Registration full for this JobFest' });
+    }
+
+    const existingReg = await JobFestStudentRegistration.findOne({ jobFest: jobFestId, student: req.user.id });
+    if (existingReg) {
+      return res.status(400).json({ message: 'You are already registered for this JobFest' });
+    }
+
+    const registration = await JobFestStudentRegistration.create({
+      jobFest: jobFestId,
+      student: req.user.id,
+      course,
+      graduationYear,
+      cgpa,
+      skills: skills || [],
+      interestTags: interestTags || []
+    });
+
+    // Create confirmation notification
+    await Notification.create({
+      user: req.user.id,
+      title: 'JobFest Registration Confirmed',
+      message: `You registered for "${jf.title}"! We look forward to seeing you at ${jf.venueName}.`,
+      type: 'success',
+      jobFestId: jf._id
+    });
+
+    res.status(201).json({ success: true, data: registration });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+exports.getMyRegisteredJobFests = async (req, res) => {
+  try {
+    const list = await JobFestStudentRegistration.find({ student: req.user.id })
+      .populate('jobFest')
+      .sort({ createdAt: -1 });
+
+    res.status(200).json({ success: true, data: list });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+exports.getJobFestCompanies = async (req, res) => {
+  try {
+    // Check if registered
+    const isReg = await JobFestStudentRegistration.exists({ jobFest: req.params.id, student: req.user.id });
+    if (!isReg) {
+      return res.status(403).json({ message: 'You must enroll in the JobFest to view participating companies.' });
+    }
+
+    const approvedApps = await JobFestCompanyApplication.find({
+      jobFest: req.params.id,
+      status: 'approved'
+    }).populate('company');
+
+    const companies = approvedApps.map(app => app.company);
+    res.status(200).json({ success: true, data: companies });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+exports.getJobFestRegistration = async (req, res) => {
+  try {
+    const reg = await JobFestStudentRegistration.findOne({
+      jobFest: req.params.id,
+      student: req.user.id
+    }).populate('jobFest').populate('student');
+
+    if (!reg) {
+      return res.status(200).json({ success: true, registered: false, data: null });
+    }
+
+    res.status(200).json({ success: true, registered: true, data: reg });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+exports.getJobFestJobs = async (req, res) => {
+  try {
+    // Check if registered
+    const isReg = await JobFestStudentRegistration.exists({ jobFest: req.params.id, student: req.user.id });
+    if (!isReg) {
+      return res.status(403).json({ message: 'You must enroll in the JobFest to view and apply for jobs.' });
+    }
+
+    const jobs = await Job.find({ jobFestId: req.params.id, status: 'active' }).populate('company');
+    res.status(200).json({ success: true, data: jobs });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+// ==========================================
+// 🔓 PUBLIC INTERACTIONS (NO AUTH REQUIRED)
+// ==========================================
+
+exports.getPublicBrowseJobFests = async (req, res) => {
+  try {
+    const list = await JobFest.find({ status: 'Live' }).sort({ startDate: 1 });
+    const enriched = await Promise.all(list.map(async jf => {
+      const companiesCount = await JobFestCompanyApplication.countDocuments({ jobFest: jf._id, status: 'approved' });
+      return {
+        ...jf.toObject(),
+        isRegistered: false,
+        companiesCount
+      };
+    }));
+    res.status(200).json({ success: true, data: enriched });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+exports.getPublicActiveJobs = async (req, res) => {
+  try {
+    const jobs = await Job.find({ status: 'active' }).populate('company');
+    res.status(200).json({ success: true, data: jobs });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+exports.getPublicJobFestDetail = async (req, res) => {
+  try {
+    const jf = await JobFest.findById(req.params.id);
+    if (!jf) {
+      return res.status(404).json({ message: 'JobFest not found' });
+    }
+    const companiesCount = await JobFestCompanyApplication.countDocuments({ jobFest: jf._id, status: 'approved' });
+    res.status(200).json({ success: true, data: { ...jf.toObject(), companiesCount } });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+exports.getPublicJobDetail = async (req, res) => {
+  try {
+    const job = await Job.findById(req.params.id).populate('company');
+    if (!job) {
+      return res.status(404).json({ message: 'Job not found' });
+    }
+    res.status(200).json({ success: true, data: job });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+exports.getPublicJobFestCompanies = async (req, res) => {
+  try {
+    const approvedApps = await JobFestCompanyApplication.find({
+      jobFest: req.params.id,
+      status: 'approved'
+    }).populate('company');
+    const companies = approvedApps.map(app => app.company);
+    res.status(200).json({ success: true, data: companies });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+
