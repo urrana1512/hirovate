@@ -141,3 +141,147 @@ async function runTest() {
       status: 'Pending Approval'
     }, {
       headers: { Authorization: `Bearer ${organizerToken}` }
+    });
+    jobFestId = jobFestRes.data.data._id;
+    console.log(`✅ JobFest Created in Pending Approval state. ID: ${jobFestId}`);
+
+    // 6. ADMIN APPROVES JOBFEST
+    console.log('\nStep 8: Admin approving JobFest...');
+    await axios.put(`http://localhost:5000/api/admin/jobfests/${jobFestId}/status`, {
+      status: 'Live',
+      approvalNotes: 'Approved for listing'
+    }, {
+      headers: { Authorization: `Bearer ${adminToken}` }
+    });
+    console.log('✅ JobFest status set to Live.');
+
+    // 7. RECRUITER APPLIES TO JOBFEST
+    console.log('\nStep 9: Logging in as existing Recruiter...');
+    let recruiterUser = await User.findOne({ role: 'company' });
+    if (!recruiterUser) {
+      console.log('No recruiter found, creating one in DB for testing...');
+      recruiterUser = await User.create({
+        name: 'Test Recruiter Inc',
+        email: 'testrecruiter@example.com',
+        phone: '1112223333',
+        password: 'password123',
+        role: 'company',
+        status: 'approved',
+        isVerified: true
+      });
+      const CompanyProfile = require('./models/CompanyProfile');
+      await CompanyProfile.create({
+        user: recruiterUser._id,
+        companyName: recruiterUser.name,
+        industry: 'IT',
+        status: 'active'
+      });
+    }
+    const jwt = require('jsonwebtoken');
+    recruiterToken = jwt.sign({ id: recruiterUser._id }, process.env.JWT_SECRET || 'fallback_secret_if_any');
+    console.log(`✅ Recruiter token created for ${recruiterUser.email}`);
+
+    console.log('\nStep 10: Recruiter applying to participate in JobFest...');
+    const applyRes = await axios.post('http://localhost:5000/api/recruiter/jobfests/apply', {
+      jobFestId: jobFestId,
+      reason: 'Looking to hire talented frontend and backend graduates',
+      rolesOffered: [
+        { title: 'Software Engineer', package: '12 LPA', vacancies: 5, skills: ['React', 'Node'] }
+      ]
+    }, {
+      headers: { Authorization: `Bearer ${recruiterToken}` }
+    });
+    const companyAppId = applyRes.data.data._id;
+    console.log(`✅ Recruiter applied to JobFest. Application ID: ${companyAppId}`);
+
+    // 8. ORGANIZER APPROVES RECRUITER APPLICATION
+    console.log('\nStep 11: Organizer approving company participation...');
+    await axios.put(`http://localhost:5000/api/organizer/applications/${companyAppId}/status`, {
+      status: 'approved'
+    }, {
+      headers: { Authorization: `Bearer ${organizerToken}` }
+    });
+    console.log('✅ Recruiter application approved.');
+
+    // 9. STUDENT REGISTERS INTEREST
+    console.log('\nStep 12: Logging in as student...');
+    let studentUser = await User.findOne({ role: 'student' });
+    if (!studentUser) {
+      console.log('No student found, creating one in DB for testing...');
+      studentUser = await User.create({
+        name: 'Test Student',
+        email: 'teststudent@example.com',
+        phone: '4445556666',
+        password: 'password123',
+        role: 'student',
+        status: 'approved',
+        isVerified: true
+      });
+      const StudentProfile = require('./models/StudentProfile');
+      await StudentProfile.create({
+        user: studentUser._id,
+        resumeScore: 85
+      });
+    }
+    studentToken = jwt.sign({ id: studentUser._id }, process.env.JWT_SECRET || 'fallback_secret_if_any');
+    console.log(`✅ Student token created for ${studentUser.email}`);
+
+    console.log('\nStep 13: Student registering interest in JobFest...');
+    await axios.post(`http://localhost:5000/api/student/jobfests/${jobFestId}/register`, {
+      course: 'B.Tech / B.E.',
+      graduationYear: 2026,
+      cgpa: 8.5,
+      skills: ['React', 'Node.js']
+    }, {
+      headers: { Authorization: `Bearer ${studentToken}` }
+    });
+    console.log('✅ Student registered interest.');
+
+    // 10. ORGANIZER CHECKS MONITORS
+    console.log('\nStep 14: Organizer checking queue monitor & student list & analytics...');
+    const qRes = await axios.get(`http://localhost:5000/api/organizer/jobfests/${jobFestId}/queue-monitor`, {
+      headers: { Authorization: `Bearer ${organizerToken}` }
+    });
+    console.log(`✅ Queue monitor items count: ${qRes.data.data.length}`);
+
+    const sRes = await axios.get(`http://localhost:5000/api/organizer/jobfests/${jobFestId}/students`, {
+      headers: { Authorization: `Bearer ${organizerToken}` }
+    });
+    console.log(`✅ Registered students count: ${sRes.data.data.length}`);
+
+    const aRes = await axios.get(`http://localhost:5000/api/organizer/jobfests/${jobFestId}/analytics`, {
+      headers: { Authorization: `Bearer ${organizerToken}` }
+    });
+    console.log(`✅ Analytics loaded. Total apps: ${aRes.data.data.recruitmentStats.totalApps}`);
+
+    console.log('\n🎉 INTEGRATION TEST COMPLETED SUCCESSFULLY WITH 100% PASS RATE!');
+
+  } catch (error) {
+    console.error('❌ INTEGRATION TEST FAILED:', error.response?.data || error.message);
+  } finally {
+    // CLEANUP
+    console.log('\n🧹 Cleaning up test database records...');
+    if (userId) {
+      await User.deleteOne({ _id: userId });
+      await Organizer.deleteOne({ user: userId });
+    }
+    if (jobFestId) {
+      await JobFest.deleteOne({ _id: jobFestId });
+      await JobFestCompanyApplication.deleteMany({ jobFest: jobFestId });
+      await JobFestStudentRegistration.deleteMany({ jobFest: jobFestId });
+    }
+    
+    // Clean up created test recruiter and student
+    const CompanyProfile = require('./models/CompanyProfile');
+    const StudentProfile = require('./models/StudentProfile');
+    await User.deleteOne({ email: 'testrecruiter@example.com' });
+    await CompanyProfile.deleteMany({ companyName: 'Test Recruiter Inc' });
+    await User.deleteOne({ email: 'teststudent@example.com' });
+    await StudentProfile.deleteMany({ resumeScore: 85 });
+
+    mongoose.connection.close();
+    console.log('✅ Database connection closed. Cleanup done.');
+  }
+}
+
+runTest();
