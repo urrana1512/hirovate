@@ -1,0 +1,30 @@
+.skeleton {
+  background: var(--hv-skeleton-base);
+  background: linear-gradient(
+    90deg,
+    var(--hv-skeleton-base) 0%,
+    var(--hv-skeleton-shine) 50%,
+    var(--hv-skeleton-base) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite ease-in-out;
+  border-radius: var(--radius-sm);
+}
+
+.skeleton-avatar {
+  border-radius: 50%;
+}
+
+.skeleton-card {
+  display: flex;
+  flex-direction: column;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
