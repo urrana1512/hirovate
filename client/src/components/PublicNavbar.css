@@ -1,0 +1,99 @@
+.public-navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: var(--public-navbar-height);
+  background-color: color-mix(in srgb, var(--hv-sidebar) 88%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--hv-border);
+  transition: background-color var(--transition-fast), box-shadow var(--transition-fast);
+  z-index: 1050;
+}
+
+.public-navbar.scrolled {
+  background-color: var(--hv-sidebar);
+  box-shadow: var(--hv-shadow-md);
+}
+
+.public-navbar .nav-link {
+  color: var(--hv-text-secondary) !important;
+  font-weight: 500;
+  font-size: 0.875rem;
+  padding: 0.4rem 0.25rem;
+  position: relative;
+  transition: color var(--transition-fast);
+}
+
+.public-navbar .nav-link:hover,
+.public-navbar .nav-link.active {
+  color: var(--hv-text-primary) !important;
+}
+
+.public-navbar .nav-link::after {
+  content: '';
+  position: absolute;
+  width: 0;
+  height: 2px;
+  bottom: 0;
+  left: 0;
+  background-color: var(--hv-accent);
+  transition: width var(--transition-fast);
+}
+
+.public-navbar .nav-link:hover::after,
+.public-navbar .nav-link.active::after {
+  width: 100%;
+}
+
+.mobile-menu {
+  position: absolute;
+  top: var(--public-navbar-height);
+  left: 0;
+  width: 100%;
+  background-color: var(--hv-sidebar);
+  box-shadow: var(--hv-shadow-lg);
+  border-bottom: 1px solid var(--hv-border);
+}
+
+.mobile-nav-link {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--hv-text-secondary);
+  text-decoration: none;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-sm);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.mobile-nav-link:hover {
+  background-color: var(--hv-hover-bg);
+  color: var(--hv-text-primary);
+}
+
+.features-dropdown-container {
+  display: inline-block;
+  position: relative;
+}
+
+.nav-dropdown-item {
+  color: var(--hv-text-primary) !important;
+  font-weight: 500;
+  font-size: 0.84rem;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+  text-decoration: none;
+}
+
+.nav-dropdown-item:hover {
+  background-color: var(--hv-accent-soft) !important;
+  color: var(--hv-accent) !important;
+}
+
+.mobile-nav-section-title {
+  color: var(--hv-text-secondary);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  font-size: 0.7rem;
+}
