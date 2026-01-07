@@ -142,3 +142,148 @@ const Sidebar = ({ collapsed, toggleSidebar, mobileOpen, onNavigate, role = 'stu
         { path: '/admin/logs', name: 'Activity Log', icon: <FiActivity /> }
       ]
     },
+    {
+      label: 'System',
+      items: [
+        { path: '/admin/notifications', name: 'Alert Broadcasts', icon: <FiBell /> },
+        { path: '/admin/feedback', name: 'Ratings & Comments', icon: <FiMessageSquare /> },
+        { path: '/admin/settings', name: 'System Options', icon: <FiSettings /> },
+        { path: '/admin/help', name: 'Developer Help', icon: <FiHelpCircle /> }
+      ]
+    }
+  ];
+
+  const organizerGroups =
+    organizerStatus === 'approved'
+      ? [
+          {
+            label: 'Organizer Hub',
+            items: [
+              { path: '/organizer/dashboard', name: 'Dashboard Hub', icon: <FiHome /> },
+              { path: '/organizer/jobfests', name: 'My JobFests', icon: <FiCalendar /> },
+              { path: '/organizer/settings', name: 'Org Settings', icon: <FiSettings /> }
+            ]
+          }
+        ]
+      : [
+          {
+            label: 'Onboarding',
+            items: [
+              { path: '/organizer/dashboard', name: 'Application Status', icon: <FiHome /> },
+              { path: '/organizer/settings', name: 'Org Settings', icon: <FiSettings /> }
+            ]
+          }
+        ];
+
+  const menuGroups =
+    role === 'admin'
+      ? adminGroups
+      : role === 'company'
+        ? recruiterGroups
+        : role === 'organizer'
+          ? organizerGroups
+          : studentGroups;
+
+  const roleLabel =
+    role === 'company' ? 'Recruiter' : role === 'admin' ? 'Super Admin' : role === 'organizer' ? 'Organizer' : 'Student';
+
+  return (
+    <aside className={`sidebar ${collapsed ? 'collapsed' : ''} ${mobileOpen ? 'mobile-open' : ''}`}>
+      <div className="sidebar-header">
+        <div className="sidebar-logo">
+          <img
+            src="/logo-light.png"
+            alt="Hirovate"
+            className="logo-light-only"
+            style={{ width: '28px', height: '28px', objectFit: 'cover', borderRadius: '6px', flexShrink: 0 }}
+          />
+          <img
+            src="/logo-dark.png"
+            alt="Hirovate"
+            className="logo-dark-only"
+            style={{ width: '28px', height: '28px', objectFit: 'cover', borderRadius: '6px', flexShrink: 0 }}
+          />
+          {!collapsed && <span style={{ letterSpacing: '-0.02em' }}>Hirovate</span>}
+        </div>
+        <button
+          type="button"
+          className="sidebar-toggle-btn d-none d-md-flex"
+          onClick={toggleSidebar}
+          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+        >
+          {collapsed ? <FiChevronRight size={15} /> : <FiChevronLeft size={15} />}
+        </button>
+      </div>
+
+      <nav className="sidebar-menu" aria-label="Primary Sidebar Navigation">
+        {menuGroups.map((group) => (
+          <div key={group.label} className="d-flex flex-column gap-1">
+            <div className="sidebar-section-label">{group.label}</div>
+            {group.items.map((item) => {
+              const isActive = location.pathname === item.path;
+              return (
+                <NavLink
+                  key={item.path}
+                  to={item.path}
+                  onClick={() => onNavigate?.()}
+                  title={collapsed ? item.name : undefined}
+                  className={`menu-item ${isActive ? 'active' : ''}`}
+                >
+                  {isActive && (
+                    <motion.div
+                      layoutId="activeSidebarIndicator"
+                      className="position-absolute start-0 top-0 bottom-0 end-0"
+                      style={{
+                        backgroundColor: 'var(--hv-accent-soft)',
+                        borderLeft: '2.5px solid var(--hv-accent)',
+                        borderRadius: 'var(--radius-sm)',
+                        zIndex: 0
+                      }}
+                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    />
+                  )}
+                  <span className="menu-icon">{item.icon}</span>
+                  <span className="menu-text">{item.name}</span>
+                </NavLink>
+              );
+            })}
+          </div>
+        ))}
+      </nav>
+
+      <div className="sidebar-footer">
+        <div className="sidebar-user-card" title={collapsed ? `${user.name || 'User'} (${roleLabel})` : undefined}>
+          <img
+            src={`https://ui-avatars.com/api/?name=${encodeURIComponent(user.name || 'User')}&background=1A1F26&color=B8F36B`}
+            alt={user.name || 'User'}
+            style={{ width: '30px', height: '30px', borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }}
+          />
+          {!collapsed && (
+            <div className="min-w-0 text-start">
+              <div className="small fw-semibold text-truncate" style={{ color: 'var(--hv-text-primary)', fontSize: '0.8rem' }}>
+                {user.name || 'User'}
+              </div>
+              <div className="text-truncate" style={{ color: 'var(--hv-text-secondary)', fontSize: '0.7rem' }}>
+                {roleLabel}
+              </div>
+            </div>
+          )}
+        </div>
+
+        <button
+          type="button"
+          className="menu-item w-100 text-start"
+          onClick={handleLogout}
+          title={collapsed ? 'Log Out' : undefined}
+          style={{ color: 'var(--hv-danger)' }}
+        >
+          <span className="menu-icon"><FiLogOut /></span>
+          <span className="menu-text">Log Out</span>
+        </button>
+      </div>
+    </aside>
+  );
+};
+
+export default Sidebar;
