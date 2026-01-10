@@ -98,3 +98,103 @@ const Login = () => {
           </div>
 
           {/* Right Panel: Form */}
+          <div className="col-lg-7 p-4 p-md-5 d-flex flex-column justify-content-center text-start">
+            <div className="mb-4">
+              <span className="small fw-semibold text-uppercase tracking-wider" style={{ color: 'var(--hv-accent)' }}>
+                Sign In
+              </span>
+              <h3 className="fw-bold mt-1 mb-1">Welcome back to Hirovate</h3>
+              <p className="small mb-0" style={{ color: 'var(--hv-text-secondary)' }}>
+                Enter your account credentials to continue.
+              </p>
+            </div>
+
+            <div className="hv-card-elevated d-inline-flex gap-1 p-1 mb-4 w-fit">
+              <button
+                type="button"
+                onClick={() => setLoginMethod('password')}
+                className={`btn btn-sm px-3 ${loginMethod === 'password' ? 'btn-primary' : 'btn-outline-secondary border-0'}`}
+              >
+                Password
+              </button>
+              <button
+                type="button"
+                onClick={() => setLoginMethod('otp')}
+                className={`btn btn-sm px-3 ${loginMethod === 'otp' ? 'btn-primary' : 'btn-outline-secondary border-0'}`}
+              >
+                OTP Sign In
+              </button>
+            </div>
+
+            <form onSubmit={handleSubmit}>
+              <div className="mb-3">
+                <label className="form-label">Email Address</label>
+                <div className="input-group">
+                  <span className="input-group-text border-end-0"><FiMail size={15} /></span>
+                  <input
+                    type="email"
+                    name="email"
+                    className="form-control border-start-0 ps-0"
+                    placeholder="name@company.com"
+                    value={formData.email}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="mb-4">
+                <label className="form-label">Password</label>
+                <div className="input-group">
+                  <span className="input-group-text border-end-0"><FiLock size={15} /></span>
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    name="password"
+                    className="form-control border-start-0 border-end-0 ps-0"
+                    placeholder="Enter your password"
+                    value={formData.password}
+                    onChange={handleChange}
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((s) => !s)}
+                    className="input-group-text border-start-0 cursor-pointer"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showPassword ? <FiEyeOff size={15} /> : <FiEye size={15} />}
+                  </button>
+                </div>
+              </div>
+
+              <div className="d-flex justify-content-between align-items-center mb-4">
+                <div className="form-check">
+                  <input type="checkbox" className="form-check-input" id="rememberMe" />
+                  <label className="form-check-label small" htmlFor="rememberMe" style={{ color: 'var(--hv-text-secondary)' }}>
+                    Remember me
+                  </label>
+                </div>
+                <Link to="/forgot-password" className="small fw-semibold">
+                  Forgot Password?
+                </Link>
+              </div>
+
+              <button type="submit" className="btn btn-primary w-100 py-2.5" disabled={loading}>
+                {loading ? 'Authenticating...' : 'Sign In'} <FiArrowRight size={15} />
+              </button>
+            </form>
+
+            <div className="text-center small mt-4" style={{ color: 'var(--hv-text-secondary)' }}>
+              Don&apos;t have an account?{' '}
+              <Link to="/register" className="fw-semibold">
+                Create an account
+              </Link>
+            </div>
+          </div>
+        </div>
+      </motion.div>
+    </div>
+  );
+};
+
+export default Login;
