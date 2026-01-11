@@ -163,3 +163,168 @@ const Register = () => {
                                   className="badge rounded-pill px-2 py-0.5"
                                   style={{
                                     backgroundColor: 'var(--hv-card)',
+                                    color: 'var(--hv-text-secondary)',
+                                    border: '1px solid var(--hv-border)',
+                                    fontSize: '0.68rem'
+                                  }}
+                                >
+                                  {t}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                        <FiChevronRight size={18} style={{ color: 'var(--hv-text-secondary)', flexShrink: 0 }} />
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="text-center small" style={{ color: 'var(--hv-text-secondary)' }}>
+                    Already have an account? <Link to="/login" className="fw-semibold">Sign In</Link>
+                  </div>
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="role-form"
+                  initial={{ opacity: 0, x: 12 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -12 }}
+                  transition={{ duration: 0.2 }}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setSelectedRole(null)}
+                    className="btn btn-link p-0 text-decoration-none mb-3 d-inline-flex align-items-center gap-1.5 small fw-semibold"
+                    style={{ color: 'var(--hv-text-secondary)' }}
+                  >
+                    <FiArrowLeft size={14} /> Back to profile types
+                  </button>
+
+                  <div className="mb-4">
+                    <h3 className="fw-bold mb-1">
+                      {selectedRole === 'student'
+                        ? 'Student Sign Up'
+                        : selectedRole === 'organizer'
+                          ? 'Institution Sign Up'
+                          : 'Company Sign Up'}
+                    </h3>
+                    <p className="small mb-0" style={{ color: 'var(--hv-text-secondary)' }}>
+                      Complete your registration details to receive your verification OTP.
+                    </p>
+                  </div>
+
+                  <form onSubmit={handleSubmit}>
+                    <div className="mb-3">
+                      <label className="form-label">
+                        {selectedRole === 'company'
+                          ? 'Company Name'
+                          : selectedRole === 'organizer'
+                            ? 'Organization / College Name'
+                            : 'Full Name'}
+                      </label>
+                      <div className="input-group">
+                        <span className="input-group-text border-end-0"><FiUser size={15} /></span>
+                        <input
+                          type="text"
+                          name="name"
+                          className="form-control border-start-0 ps-0"
+                          placeholder={
+                            selectedRole === 'company'
+                              ? 'TechCorp Inc.'
+                              : selectedRole === 'organizer'
+                                ? 'National Institute of Technology'
+                                : 'Jane Doe'
+                          }
+                          value={formData.name}
+                          onChange={handleChange}
+                          required
+                        />
+                      </div>
+                    </div>
+
+                    <div className="mb-3">
+                      <label className="form-label">Email Address</label>
+                      <div className="input-group">
+                        <span className="input-group-text border-end-0"><FiMail size={15} /></span>
+                        <input
+                          type="email"
+                          name="email"
+                          className="form-control border-start-0 ps-0"
+                          placeholder="name@example.com"
+                          value={formData.email}
+                          onChange={handleChange}
+                          required
+                        />
+                      </div>
+                    </div>
+
+                    <div className="mb-3">
+                      <label className="form-label">Phone Number</label>
+                      <div className="input-group">
+                        <span className="input-group-text border-end-0"><FiPhone size={15} /></span>
+                        <input
+                          type="tel"
+                          name="phone"
+                          className="form-control border-start-0 ps-0"
+                          placeholder="+91 98765 43210"
+                          value={formData.phone}
+                          onChange={handleChange}
+                          required
+                        />
+                      </div>
+                    </div>
+
+                    <div className="row g-3 mb-4">
+                      <div className="col-sm-6">
+                        <label className="form-label">Password</label>
+                        <div className="input-group">
+                          <span className="input-group-text border-end-0"><FiLock size={15} /></span>
+                          <input
+                            type="password"
+                            name="password"
+                            className="form-control border-start-0 ps-0"
+                            placeholder="Min. 6 characters"
+                            value={formData.password}
+                            onChange={handleChange}
+                            required
+                            minLength="6"
+                          />
+                        </div>
+                      </div>
+                      <div className="col-sm-6">
+                        <label className="form-label">Confirm Password</label>
+                        <div className="input-group">
+                          <span className="input-group-text border-end-0"><FiLock size={15} /></span>
+                          <input
+                            type="password"
+                            name="confirmPassword"
+                            className="form-control border-start-0 ps-0"
+                            placeholder="Re-enter password"
+                            value={formData.confirmPassword}
+                            onChange={handleChange}
+                            required
+                            minLength="6"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    <button type="submit" className="btn btn-primary w-100 py-2.5 mb-3" disabled={loading}>
+                      {loading ? 'Creating account...' : 'Create Account'}
+                    </button>
+                  </form>
+
+                  <div className="text-center small" style={{ color: 'var(--hv-text-secondary)' }}>
+                    Already have an account? <Link to="/login" className="fw-semibold">Sign In</Link>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        </div>
+      </motion.div>
+    </div>
+  );
+};
+
+export default Register;
