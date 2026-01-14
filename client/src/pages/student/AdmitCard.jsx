@@ -86,3 +86,91 @@ const AdmitCard = () => {
             Hirovate Official Pass
           </span>
           <h3 className="fw-bold mb-1">HIROVATE PLACEMENT PORTAL</h3>
+          <p className="small mb-0 text-uppercase tracking-wider" style={{ color: 'var(--hv-text-secondary)' }}>
+            Official Interview Call Letter &amp; Admit Card
+          </p>
+        </div>
+
+        <div className="row g-4 align-items-center">
+          <div className="col-md-8">
+            <h6 className="fw-bold text-uppercase tracking-wider mb-3" style={{ color: 'var(--hv-accent)' }}>
+              Candidate Information
+            </h6>
+            <div className="row g-2 small">
+              <div className="col-5" style={{ color: 'var(--hv-text-secondary)' }}>Full Name</div>
+              <div className="col-7 fw-bold">{studentName}</div>
+
+              <div className="col-5" style={{ color: 'var(--hv-text-secondary)' }}>Application ID</div>
+              <div className="col-7 font-mono">{application._id}</div>
+
+              <div className="col-5" style={{ color: 'var(--hv-text-secondary)' }}>Role Applied</div>
+              <div className="col-7 fw-semibold" style={{ color: 'var(--hv-accent)' }}>
+                {application.job?.title || 'Graduate Trainee'}
+              </div>
+
+              <div className="col-5" style={{ color: 'var(--hv-text-secondary)' }}>Company</div>
+              <div className="col-7 fw-semibold">{application.company?.companyName}</div>
+            </div>
+          </div>
+
+          <div className="col-md-4 text-center d-flex flex-column align-items-center justify-content-center border-start">
+            <div className="p-2 rounded-3 bg-white border">
+              <img
+                src={`https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=AdmitCard:${application._id}`}
+                alt="QR Code"
+                style={{ width: '124px', height: '124px' }}
+              />
+            </div>
+            <span className="small mt-2" style={{ color: 'var(--hv-text-secondary)', fontSize: '0.72rem' }}>
+              Scan to Verify Attendance
+            </span>
+          </div>
+        </div>
+
+        <hr className="my-4" />
+
+        <h6 className="fw-bold text-uppercase tracking-wider mb-3" style={{ color: 'var(--hv-accent)' }}>
+          Interview Schedule
+        </h6>
+        <div className="row g-3 text-center mb-4">
+          <div className="col-md-4">
+            <div className="hv-card-elevated p-3">
+              <FiCalendar size={20} className="mb-2" style={{ color: 'var(--hv-accent)' }} />
+              <div className="small fw-bold mb-1">DATE</div>
+              <div className="font-mono small">
+                {application.slot?.date ? new Date(application.slot.date).toLocaleDateString() : 'TBD'}
+              </div>
+            </div>
+          </div>
+          <div className="col-md-4">
+            <div className="hv-card-elevated p-3">
+              <FiClock size={20} className="mb-2" style={{ color: 'var(--hv-secondary)' }} />
+              <div className="small fw-bold mb-1">TIME</div>
+              <div className="font-mono small">
+                {application.slot?.startTime || 'TBD'} — {application.slot?.endTime || 'TBD'}
+              </div>
+            </div>
+          </div>
+          <div className="col-md-4">
+            <div className="hv-card-elevated p-3">
+              <FiMapPin size={20} className="mb-2" style={{ color: 'var(--hv-info)' }} />
+              <div className="small fw-bold mb-1">VENUE</div>
+              <div className="small">{application.slot?.venue || 'Main Placements Hall'}</div>
+            </div>
+          </div>
+        </div>
+
+        <div className="hv-card-elevated p-3 small" style={{ color: 'var(--hv-text-secondary)' }}>
+          <div className="fw-bold mb-1" style={{ color: 'var(--hv-text-primary)' }}>Important Instructions</div>
+          <ol className="mb-0 ps-3">
+            <li>Report to the interview venue 15 minutes before the scheduled slot.</li>
+            <li>Carry a digital or printed copy of this Admit Card and your College ID card.</li>
+            <li>Keep two updated copies of your resume for panel verification.</li>
+          </ol>
+        </div>
+      </div>
+    </PageTransition>
+  );
+};
+
+export default AdmitCard;
