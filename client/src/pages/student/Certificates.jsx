@@ -93,3 +93,98 @@ const Certificates = () => {
                 <input 
                   type="text" 
                   className="form-control" 
+                  value={newCert.name}
+                  onChange={(e) => setNewCert({ ...newCert, name: e.target.value })}
+                  placeholder="e.g., AWS Cloud Practitioner"
+                />
+              </div>
+              <div className="col-md-6">
+                <label className="form-label">Issuing Authority</label>
+                <input 
+                  type="text" 
+                  className="form-control" 
+                  value={newCert.issuer}
+                  onChange={(e) => setNewCert({ ...newCert, issuer: e.target.value })}
+                  placeholder="e.g., Amazon Web Services"
+                />
+              </div>
+              <div className="col-md-6">
+                <label className="form-label">Credential URL (optional)</label>
+                <input 
+                  type="url" 
+                  className="form-control" 
+                  value={newCert.url}
+                  onChange={(e) => setNewCert({ ...newCert, url: e.target.value })}
+                  placeholder="e.g., https://creds.com/aws123"
+                />
+              </div>
+              <div className="col-md-6">
+                <label className="form-label">Issue Date</label>
+                <input 
+                  type="date" 
+                  className="form-control" 
+                  value={newCert.date}
+                  onChange={(e) => setNewCert({ ...newCert, date: e.target.value })}
+                />
+              </div>
+              <div className="col-12 text-end mt-4">
+                <button type="submit" className="btn btn-primary px-4 py-2">Add Credentials</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      )}
+
+      <div className="row g-4">
+        {certificates.length > 0 ? (
+          certificates.map((cert, index) => (
+            <div className="col-md-6 col-lg-4" key={index}>
+              <div className="premium-card p-4 h-100 hover-lift d-flex flex-column">
+                <div className="d-flex align-items-center gap-3 mb-3">
+                  <div className="p-3 rounded bg-primary-light text-primary">
+                    <FiAward size={28} />
+                  </div>
+                  <div>
+                    <h5 className="fw-bold mb-1 text-dark">{cert.name}</h5>
+                    <span className="text-muted small">{cert.issuer}</span>
+                  </div>
+                </div>
+
+                <p className="text-muted small mb-4">
+                  Issued: {cert.date ? new Date(cert.date).toLocaleDateString() : 'N/A'}
+                </p>
+
+                <div className="d-flex gap-2 mt-auto">
+                  {cert.url && (
+                    <a 
+                      href={cert.url} 
+                      target="_blank" 
+                      rel="noreferrer" 
+                      className="btn btn-sm btn-outline-primary flex-grow-1 py-2 fw-medium d-flex align-items-center justify-content-center gap-1"
+                    >
+                      <FiExternalLink /> Verify
+                    </a>
+                  )}
+                  <button 
+                    className="btn btn-sm btn-outline-danger py-2"
+                    onClick={() => handleDelete(index)}
+                  >
+                    <FiTrash />
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))
+        ) : (
+          <div className="col-12 text-center py-5">
+            <FiAward className="text-muted display-4 mb-3" />
+            <h5 className="fw-bold text-dark">No Certificates Added Yet</h5>
+            <p className="text-muted small">Showcase your verified technical course badges to recruiters today.</p>
+          </div>
+        )}
+      </div>
+    </PageTransition>
+  );
+};
+
+export default Certificates;
