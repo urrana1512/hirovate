@@ -237,3 +237,243 @@ const CompanyDetails = () => {
                           {job.skillsRequired.map((skill, idx) => (
                             <span
                               key={idx}
+                              className="badge bg-light text-dark px-3 py-2 rounded-pill border small"
+                            >
+                              {skill}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {job.rounds && job.rounds.length > 0 && (
+                      <div className="mb-4">
+                        <span className="text-muted small d-block mb-2">
+                          Recruitment Rounds
+                        </span>
+                        <div className="d-flex align-items-center flex-wrap gap-2">
+                          {job.rounds.map((round, idx) => (
+                            <span
+                              key={idx}
+                              className="d-flex align-items-center gap-1 text-muted small bg-light p-2 rounded-3 border"
+                            >
+                              <FiCheck className="text-success" /> {round}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {job.availability && job.availability.length > 0 && (
+                      <div className="mb-4">
+                        <span className="text-muted small d-block mb-2">
+                          <FiClock className="text-primary me-1" /> Interview
+                          Timings (Hirovate Drive Days)
+                        </span>
+                        <div className="d-flex flex-wrap gap-2">
+                          {job.availability.map((avail, idx) => (
+                            <span
+                              key={idx}
+                              className="badge bg-primary-light text-primary px-3 py-2 rounded-pill border small"
+                            >
+                              {new Date(avail.date).toLocaleDateString()}:{" "}
+                              <strong>
+                                {avail.startTime} — {avail.endTime}
+                              </strong>
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="d-flex justify-content-end align-items-center pt-3 border-top mt-auto flex-wrap gap-3">
+                      {isClosed ? (
+                        <button
+                          className="btn btn-secondary px-4 py-2 fw-bold text-uppercase"
+                          disabled
+                          style={{ fontSize: "0.8rem" }}
+                        >
+                          Interview Closed
+                        </button>
+                      ) : appliedJobIds.has(job._id?.toString()) ? (
+                        <button
+                          className="btn btn-secondary px-4 py-2 fw-bold text-uppercase"
+                          disabled
+                          style={{ fontSize: "0.8rem" }}
+                        >
+                          Already Applied
+                        </button>
+                      ) : (
+                        <button
+                          className="btn btn-primary px-4 py-2 fw-bold"
+                          onClick={() => handleOpenApplyModal(job)}
+                        >
+                          Direct Apply
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="premium-card p-5 text-center">
+              <FiBriefcase className="text-muted display-4 mb-3" />
+              <h5 className="fw-bold text-dark">No Active Openings</h5>
+              <p className="text-muted small mb-0">
+                Check back later for newly published vacancies.
+              </p>
+            </div>
+          )}
+        </div>
+
+        <div className="col-lg-4">
+          <div className="premium-card p-4 sticky-top" style={{ top: "100px" }}>
+            <h5 className="fw-bold mb-4 text-dark">Company Information</h5>
+            <div className="mb-3">
+              <span className="text-muted small d-block mb-1">Website URL</span>
+              <p className="fw-medium mb-0">
+                <FiLink className="me-2 text-primary" />{" "}
+                <a
+                  href={company?.website || "#"}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-decoration-none"
+                >
+                  {company?.website || "N/A"}
+                </a>
+              </p>
+            </div>
+            <div className="mb-3">
+              <span className="text-muted small d-block mb-1">
+                Company HQ Location
+              </span>
+              <p className="fw-medium mb-0">
+                <FiMapPin className="me-2 text-primary" />{" "}
+                {company?.location || "Multiple Locations"}
+              </p>
+            </div>
+            <div className="mb-3">
+              <span className="text-muted small d-block mb-1">
+                Verification Status
+              </span>
+              <p className="fw-medium mb-0">
+                <span className="badge bg-success-light text-success text-capitalize">
+                  {company?.status || "Active"}
+                </span>
+              </p>
+            </div>
+
+            {company?.attendanceTimings && company.attendanceTimings.length > 0 && (
+              <div className="mt-4 pt-3 border-top">
+                <h6 className="fw-bold mb-3 text-dark d-flex align-items-center gap-2">
+                  <FiCalendar className="text-primary" /> Hirovate Attendance
+                </h6>
+                <div className="d-flex flex-column gap-2">
+                  {company.attendanceTimings.map((timing, index) => (
+                    <div
+                      key={index}
+                      className="p-2 bg-light rounded border d-flex justify-content-between align-items-center"
+                    >
+                      <span className="fw-medium text-dark small">
+                        {new Date(timing.date).toLocaleDateString()}
+                      </span>
+                      {timing.attending ? (
+                        <span className="badge bg-success-light text-success small">
+                          {timing.startTime} - {timing.endTime}
+                        </span>
+                      ) : (
+                        <span className="badge bg-secondary-light text-secondary small">
+                          Not Attending
+                        </span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Modern direct apply slot booking modal popup */}
+      {showApplyModal && selectedJob && (
+        <div
+          className="modal fade show d-block"
+          style={{ backgroundColor: "rgba(0,0,0,0.5)", zIndex: 1050 }}
+          tabIndex="-1"
+        >
+          <div className="modal-dialog modal-dialog-centered modal-lg">
+            <div className="modal-content premium-card p-4 border-0">
+              <div className="modal-header border-0 pb-0">
+                <div>
+                  <h5 className="modal-title fw-bold text-dark">
+                    Apply for {selectedJob.title}
+                  </h5>
+                  <p className="text-muted small mb-0">
+                    {company?.companyName} • Salary Package:{" "}
+                    {selectedJob.salaryPackage}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className="btn-close"
+                  onClick={() => setShowApplyModal(false)}
+                ></button>
+              </div>
+
+              <div className="modal-body py-4">
+                <p className="text-muted mb-3">
+                  You are applying directly for the following placement position
+                  at the Hirovate drive:
+                </p>
+                <div className="p-3 bg-light rounded-3 border mb-3">
+                  <h6 className="fw-bold text-dark mb-2">
+                    {selectedJob.title}
+                  </h6>
+                  <p className="text-muted small mb-1">
+                    <strong>Company:</strong> {company?.companyName}
+                  </p>
+                  <p className="text-muted small mb-1">
+                    <strong>Package:</strong> {selectedJob.salaryPackage}
+                  </p>
+                  <p className="text-muted small mb-0">
+                    <strong>Location:</strong> {selectedJob.location} (
+                    {selectedJob.workMode})
+                  </p>
+                </div>
+                <div className="alert alert-info border-0 rounded-3 small d-flex align-items-center gap-2 mb-0">
+                  <FiClock className="fs-5 text-primary flex-shrink-0" />
+                  <span>
+                    Recruiters will evaluate your profile and contact you
+                    directly to conduct face-to-face interviews at the venue.
+                  </span>
+                </div>
+              </div>
+
+              <div className="modal-footer border-0 pt-2">
+                <button
+                  type="button"
+                  className="btn btn-outline-secondary px-4"
+                  onClick={() => setShowApplyModal(false)}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-primary px-5 fw-bold"
+                  onClick={handleConfirmApply}
+                  disabled={applying}
+                >
+                  {applying ? "Applying..." : "Confirm & Apply"}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </PageTransition>
+  );
+};
+
+export default CompanyDetails;
