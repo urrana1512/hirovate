@@ -160,3 +160,165 @@ const Jobs = () => {
                       alt={job.company?.companyName || 'Company'}
                       className="rounded-3 border"
                       style={{ width: 48, height: 48, objectFit: 'cover' }}
+                    />
+                    <div className="flex-grow-1 min-w-0">
+                      <div className="d-flex align-items-center gap-2 flex-wrap">
+                        <h5 className="fw-bold mb-0 text-truncate">{job.title}</h5>
+                        {isClosed && <StatusBadge status="closed" />}
+                      </div>
+                      <p className="small mb-0" style={{ color: 'var(--hv-text-secondary)' }}>
+                        {job.company?.companyName} · {job.role}
+                      </p>
+                    </div>
+                    <span
+                      className="badge rounded-pill text-capitalize px-2.5 py-1"
+                      style={{
+                        backgroundColor: 'var(--hv-elevated)',
+                        color: 'var(--hv-text-secondary)',
+                        border: '1px solid var(--hv-border)'
+                      }}
+                    >
+                      {job.workMode}
+                    </span>
+                  </div>
+
+                  <div className="row g-2 mb-3 small" style={{ color: 'var(--hv-text-secondary)' }}>
+                    <div className="col-6 d-flex align-items-center gap-1.5">
+                      <FiDollarSign size={14} style={{ color: 'var(--hv-accent)' }} />
+                      <strong style={{ color: 'var(--hv-text-primary)' }}>{job.salaryPackage}</strong>
+                    </div>
+                    <div className="col-6 d-flex align-items-center gap-1.5">
+                      <FiBriefcase size={14} style={{ color: 'var(--hv-secondary)' }} />
+                      <span>{job.experienceRequired}</span>
+                    </div>
+                    <div className="col-6 d-flex align-items-center gap-1.5">
+                      <FiMapPin size={14} style={{ color: 'var(--hv-info)' }} />
+                      <span>{job.location}</span>
+                    </div>
+                    <div className="col-6 d-flex align-items-center gap-1.5 font-mono">
+                      <FiCalendar size={14} style={{ color: 'var(--hv-warning)' }} />
+                      <span>{new Date(job.deadline).toLocaleDateString()}</span>
+                    </div>
+                  </div>
+
+                  {job.skillsRequired && job.skillsRequired.length > 0 && (
+                    <div className="d-flex flex-wrap gap-1.5 mb-3">
+                      {job.skillsRequired.map((skill, idx) => (
+                        <span
+                          key={idx}
+                          className="badge rounded-pill px-2.5 py-1 font-mono"
+                          style={{
+                            backgroundColor: 'var(--hv-elevated)',
+                            color: 'var(--hv-text-secondary)',
+                            border: '1px solid var(--hv-border)',
+                            fontSize: '0.72rem'
+                          }}
+                        >
+                          {skill}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
+                  {job.availability && job.availability.length > 0 && (
+                    <div className="hv-card-elevated p-3 mb-3">
+                      <div className="small fw-semibold mb-2 d-flex align-items-center gap-1.5">
+                        <FiClock size={13} style={{ color: 'var(--hv-accent)' }} /> Interview Schedules
+                      </div>
+                      <div className="d-flex flex-column gap-1.5">
+                        {job.availability.map((avail, idx) => (
+                          <div key={idx} className="d-flex justify-content-between align-items-center small">
+                            <span style={{ color: 'var(--hv-text-secondary)' }}>
+                              {new Date(avail.date).toLocaleDateString()}
+                            </span>
+                            <span className="font-mono small fw-semibold" style={{ color: 'var(--hv-accent)' }}>
+                              {avail.startTime} — {avail.endTime}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="mt-auto pt-3 border-top d-flex justify-content-end">
+                    {isClosed ? (
+                      <button type="button" className="btn btn-outline-secondary" disabled>
+                        Interview Closed
+                      </button>
+                    ) : isApplied ? (
+                      <button type="button" className="btn btn-outline-secondary" disabled>
+                        Already Applied
+                      </button>
+                    ) : (
+                      <button type="button" className="btn btn-primary" onClick={() => handleOpenApplyModal(job)}>
+                        Direct Apply
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Apply Modal */}
+      {showApplyModal && selectedJob && (
+        <div
+          className="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-3"
+          style={{ backgroundColor: 'var(--hv-backdrop)', zIndex: 1080 }}
+          onClick={() => setShowApplyModal(false)}
+        >
+          <div
+            className="hv-card p-4 w-100 text-start"
+            style={{ maxWidth: '540px', backgroundColor: 'var(--hv-card)' }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="d-flex justify-content-between align-items-start mb-3">
+              <div>
+                <h5 className="fw-bold mb-0">Apply for {selectedJob.title}</h5>
+                <p className="small mb-0 mt-1" style={{ color: 'var(--hv-text-secondary)' }}>
+                  {selectedJob.company?.companyName} · {selectedJob.salaryPackage}
+                </p>
+              </div>
+              <button
+                type="button"
+                className="btn btn-link p-1 border-0"
+                style={{ color: 'var(--hv-text-secondary)' }}
+                onClick={() => setShowApplyModal(false)}
+              >
+                <FiX size={18} />
+              </button>
+            </div>
+
+            <div className="hv-card-elevated p-3 mb-3 small">
+              <div className="fw-bold mb-1">{selectedJob.title}</div>
+              <div style={{ color: 'var(--hv-text-secondary)' }}>
+                Company: <strong style={{ color: 'var(--hv-text-primary)' }}>{selectedJob.company?.companyName || 'N/A'}</strong>
+              </div>
+              <div style={{ color: 'var(--hv-text-secondary)' }}>
+                Location: <strong style={{ color: 'var(--hv-text-primary)' }}>{selectedJob.location} ({selectedJob.workMode})</strong>
+              </div>
+            </div>
+
+            <div className="alert alert-info small d-flex align-items-center gap-2 mb-4">
+              <FiClock size={16} style={{ flexShrink: 0 }} />
+              <span>Recruiters will review your profile and notify you about interview slots and live queues.</span>
+            </div>
+
+            <div className="d-flex justify-content-end gap-2">
+              <button type="button" className="btn btn-outline-secondary" onClick={() => setShowApplyModal(false)}>
+                Cancel
+              </button>
+              <button type="button" className="btn btn-primary" onClick={handleConfirmApply} disabled={applying}>
+                {applying ? 'Applying...' : 'Confirm & Apply'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </PageTransition>
+  );
+};
+
+export default Jobs;
