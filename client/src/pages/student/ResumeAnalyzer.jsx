@@ -189,3 +189,195 @@ const ResumeAnalyzer = () => {
                   ref={fileInputRef}
                   className="d-none"
                   accept=".pdf,.docx,.doc,.txt"
+                  onChange={handleFileChange}
+                />
+
+                {uploadedFile ? (
+                  <div onClick={(e) => e.stopPropagation()}>
+                    <FiFileText size={40} className="mb-3" style={{ color: 'var(--hv-accent)' }} />
+                    <h5 className="fw-bold mb-1">{uploadedFile.name}</h5>
+                    <span className="small font-mono d-block mb-3" style={{ color: 'var(--hv-text-secondary)' }}>
+                      {(uploadedFile.size / 1024).toFixed(1)} KB
+                    </span>
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-outline-danger rounded-pill"
+                      onClick={handleRemoveFile}
+                    >
+                      <FiX size={14} /> Remove File
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <FiUploadCloud size={42} className="mb-3" style={{ color: 'var(--hv-accent)' }} />
+                    <h6 className="fw-bold mb-1">Drag &amp; Drop Resume File</h6>
+                    <p className="small mb-3" style={{ color: 'var(--hv-text-secondary)' }}>
+                      Supports PDF, DOCX, DOC, and TXT formats
+                    </p>
+                    <button type="button" className="btn btn-sm btn-primary rounded-pill px-4">
+                      Browse File
+                    </button>
+                  </>
+                )}
+              </div>
+            ) : (
+              <div>
+                <label className="form-label d-flex align-items-center gap-2">
+                  <FiCpu size={14} style={{ color: 'var(--hv-accent)' }} /> Paste Resume Content
+                </label>
+                <textarea
+                  className="form-control"
+                  rows="10"
+                  placeholder="Paste the plain text of your resume here..."
+                  value={resumeText}
+                  onChange={(e) => setResumeText(e.target.value)}
+                />
+              </div>
+            )}
+
+            {loading && (
+              <div className="hv-card-elevated mt-4 p-3">
+                <div className="d-flex justify-content-between align-items-center mb-2 small">
+                  <span className="fw-semibold" style={{ color: 'var(--hv-accent)' }}>{scanPhase}</span>
+                  <span className="font-mono fw-bold">{scanProgress}%</span>
+                </div>
+                <div className="progress" style={{ height: '7px' }}>
+                  <div className="progress-bar" style={{ width: `${scanProgress}%` }} />
+                </div>
+              </div>
+            )}
+
+            <button
+              type="button"
+              className="btn btn-primary w-100 py-2.5 mt-4"
+              onClick={handleAnalyze}
+              disabled={loading}
+            >
+              {loading ? 'Running AI ATS Scan...' : 'Start ATS Compliance Scan'}
+            </button>
+          </div>
+        </div>
+
+        <div className="col-lg-6 text-start">
+          {analysisData ? (
+            <div className="hv-card p-4">
+              <div className="text-center mb-4">
+                <svg width="144" height="144" viewBox="0 0 150 150" className="mx-auto my-2">
+                  <circle cx="75" cy="75" r="64" stroke="var(--hv-elevated)" strokeWidth="10" fill="transparent" />
+                  <circle
+                    cx="75"
+                    cy="75"
+                    r="64"
+                    stroke="var(--hv-accent)"
+                    strokeWidth="10"
+                    fill="transparent"
+                    strokeDasharray={2 * Math.PI * 64}
+                    strokeDashoffset={2 * Math.PI * 64 * (1 - animatedScore / 100)}
+                    strokeLinecap="round"
+                    style={{ transition: 'stroke-dashoffset 0.1s ease-out', transform: 'rotate(-90deg)', transformOrigin: 'center' }}
+                  />
+                  <text
+                    x="50%"
+                    y="50%"
+                    dominantBaseline="middle"
+                    textAnchor="middle"
+                    className="fw-bold font-mono"
+                    fill="var(--hv-text-primary)"
+                    style={{ fontSize: '2rem' }}
+                  >
+                    {animatedScore}
+                  </text>
+                </svg>
+
+                <h5 className="fw-bold mb-2">ATS Compliance Score</h5>
+                <span
+                  className="badge rounded-pill px-3 py-1.5"
+                  style={{ backgroundColor: 'var(--hv-secondary-soft)', color: 'var(--hv-secondary)' }}
+                >
+                  Match Level: {analysisData.atsMatch}
+                </span>
+              </div>
+
+              <hr />
+
+              <h6 className="fw-bold mb-3">Score Breakdown</h6>
+              <div className="d-flex flex-column gap-3 mb-4">
+                {breakdownMetrics.map((metric, i) => (
+                  <div key={i}>
+                    <div className="d-flex justify-content-between small mb-1">
+                      <span style={{ color: 'var(--hv-text-secondary)' }}>{metric.name}</span>
+                      <span className="font-mono fw-bold">{metric.score}%</span>
+                    </div>
+                    <div className="progress" style={{ height: '6px' }}>
+                      <motion.div
+                        className="progress-bar"
+                        style={{ backgroundColor: metric.color }}
+                        initial={{ width: 0 }}
+                        animate={{ width: `${metric.score}%` }}
+                        transition={{ duration: 0.8, ease: 'easeOut' }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <hr />
+
+              <h6 className="fw-bold mb-2 d-flex align-items-center gap-2">
+                <FiCheckCircle size={15} style={{ color: 'var(--hv-secondary)' }} /> Top Matched Keywords
+              </h6>
+              <div className="d-flex flex-wrap gap-1.5 mb-4">
+                {analysisData.keywordsFound.map((kw, i) => (
+                  <span
+                    key={i}
+                    className="badge rounded-pill px-3 py-1.5 font-mono"
+                    style={{ backgroundColor: 'var(--hv-accent-soft)', color: 'var(--hv-accent)' }}
+                  >
+                    {kw}
+                  </span>
+                ))}
+              </div>
+
+              <h6 className="fw-bold mb-2 d-flex align-items-center gap-2">
+                <FiAlertTriangle size={15} style={{ color: 'var(--hv-warning)' }} /> Actionable Recommendations
+              </h6>
+              <ul className="list-unstyled d-flex flex-column gap-2 mb-4 small" style={{ color: 'var(--hv-text-secondary)' }}>
+                {analysisData.suggestions.map((sug, i) => (
+                  <li key={i} className="d-flex align-items-start gap-2">
+                    <FiTrendingUp size={14} className="mt-1 flex-shrink-0" style={{ color: 'var(--hv-accent)' }} />
+                    <span>{sug}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <button
+                type="button"
+                onClick={() => { setAnalysisData(null); handleAnalyze(); }}
+                className="btn btn-outline-primary w-100"
+              >
+                <FiRefreshCw size={14} /> Re-Analyze Resume
+              </button>
+            </div>
+          ) : (
+            <div
+              className="hv-card p-5 text-center h-100 d-flex flex-column justify-content-center align-items-center"
+              style={{ borderStyle: 'dashed', minHeight: '350px' }}
+            >
+              <FiTrendingUp size={40} className="mb-3" style={{ color: 'var(--hv-text-secondary)' }} />
+              <h5 className="fw-bold mb-1">Scan Results Will Appear Here</h5>
+              <p className="small mx-auto" style={{ color: 'var(--hv-text-secondary)', maxWidth: '340px' }}>
+                Upload your resume or paste content, then initiate a scan to calculate your placement readiness score.
+              </p>
+              <div className="d-flex gap-2 align-items-center mt-2 small" style={{ color: 'var(--hv-text-secondary)' }}>
+                <FiInfo size={14} />
+                <span>Higher ATS scores improve recruiter shortlist visibility.</span>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </PageTransition>
+  );
+};
+
+export default ResumeAnalyzer;
