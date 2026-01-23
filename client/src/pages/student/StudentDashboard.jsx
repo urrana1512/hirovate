@@ -197,3 +197,203 @@ const StudentDashboard = () => {
             title="Registered JobFests"
             value={registeredJobFests.length}
             icon={<FiBriefcase size={18} />}
+            tone="info"
+            subtitle="Enrolled placement drives"
+          />
+        </div>
+      </motion.div>
+
+      {/* Main Analytics + Profile Completion */}
+      <div className="row g-3 mb-4">
+        <div className="col-lg-8">
+          <ChartContainer
+            title="Application & Profile Activity"
+            subtitle="Recent milestone momentum across your placement journey"
+            height={270}
+          >
+            <ResponsiveContainer>
+              <AreaChart data={data?.timeline || []} margin={{ top: 10, right: 16, left: -12, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="studentActivityGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor={chartColors.accent} stopOpacity={0.35} />
+                    <stop offset="95%" stopColor={chartColors.accent} stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={chartColors.grid} />
+                <XAxis dataKey="title" stroke={chartColors.text} tick={{ fontSize: 11, fill: chartColors.text }} />
+                <YAxis stroke={chartColors.text} tick={{ fontSize: 11, fill: chartColors.text }} />
+                <Tooltip contentStyle={tooltipStyle} />
+                <Area
+                  type="monotone"
+                  dataKey="id"
+                  stroke={chartColors.accent}
+                  strokeWidth={2}
+                  fillOpacity={1}
+                  fill="url(#studentActivityGrad)"
+                  name="Activity Score"
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </ChartContainer>
+        </div>
+
+        <div className="col-lg-4">
+          <div className="hv-card p-4 h-100 d-flex flex-column justify-content-between text-start">
+            <div>
+              <div className="d-flex justify-content-between align-items-center mb-2">
+                <h5 className="fw-bold mb-0 fs-widget">Profile Readiness</h5>
+                <span className="font-mono fw-bold" style={{ color: 'var(--hv-accent)' }}>
+                  {profileCompletion}%
+                </span>
+              </div>
+              <p className="small mb-3" style={{ color: 'var(--hv-text-secondary)' }}>
+                Complete education, skills, projects, and resume to maximize recruiter visibility.
+              </p>
+              <div className="progress mb-4" style={{ height: '7px' }}>
+                <div className="progress-bar" style={{ width: `${profileCompletion}%` }} />
+              </div>
+
+              <h6 className="fw-bold small text-uppercase tracking-wider mb-3" style={{ color: 'var(--hv-text-secondary)' }}>
+                Interview Schedule
+              </h6>
+              {data?.upcomingInterviewsCount > 0 ? (
+                <div className="hv-card-elevated p-3 d-flex align-items-center gap-3">
+                  <div
+                    className="hv-icon-box"
+                    style={{ backgroundColor: 'var(--hv-secondary-soft)', color: 'var(--hv-secondary)' }}
+                  >
+                    <FiCheckCircle size={17} />
+                  </div>
+                  <div>
+                    <div className="small fw-semibold">
+                      {data.upcomingInterviewsCount} Interview{data.upcomingInterviewsCount > 1 ? 's' : ''} Scheduled
+                    </div>
+                    <Link to="/student/applications" className="small text-decoration-none">
+                      View admit card &amp; venue →
+                    </Link>
+                  </div>
+                </div>
+              ) : (
+                <div className="hv-card-elevated p-3 text-center small" style={{ color: 'var(--hv-text-secondary)' }}>
+                  No scheduled interviews yet. Apply to active openings to get shortlisted.
+                </div>
+              )}
+            </div>
+
+            <div className="d-flex gap-2 mt-4">
+              <Link to="/student/profile" className="btn btn-outline-primary flex-grow-1">
+                Edit Profile
+              </Link>
+              <Link to="/student/resume-analyzer" className="btn btn-primary flex-grow-1">
+                Scan Resume
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Skill Analytics + Recent Applications + Recommended Jobs */}
+      <div className="row g-3">
+        <div className="col-lg-5">
+          <ChartContainer
+            title="Skill Readiness Breakdown"
+            subtitle="Estimated competency distribution across domains"
+            height={250}
+          >
+            <ResponsiveContainer>
+              <BarChart data={data?.skillAnalytics || []} margin={{ top: 10, right: 16, left: -12, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={chartColors.grid} />
+                <XAxis dataKey="name" stroke={chartColors.text} tick={{ fontSize: 11, fill: chartColors.text }} />
+                <YAxis stroke={chartColors.text} tick={{ fontSize: 11, fill: chartColors.text }} />
+                <Tooltip cursor={{ fill: 'transparent' }} contentStyle={tooltipStyle} />
+                <Bar dataKey="value" fill={chartColors.secondary} radius={[6, 6, 0, 0]} name="Proficiency (%)" />
+              </BarChart>
+            </ResponsiveContainer>
+          </ChartContainer>
+        </div>
+
+        <div className="col-lg-7">
+          <div className="hv-card p-4 h-100 text-start d-flex flex-column">
+            <div className="d-flex justify-content-between align-items-center mb-3">
+              <div>
+                <h5 className="fw-bold mb-0 fs-widget">Recent Applications</h5>
+                <p className="small mb-0 mt-1" style={{ color: 'var(--hv-text-secondary)' }}>
+                  Latest status updates from hiring teams
+                </p>
+              </div>
+              <Link to="/student/applications" className="small fw-semibold">
+                All Applications →
+              </Link>
+            </div>
+
+            {applications.length === 0 ? (
+              <div className="hv-card-elevated p-4 text-center my-auto small" style={{ color: 'var(--hv-text-secondary)' }}>
+                You haven&apos;t submitted any job applications yet.
+              </div>
+            ) : (
+              <div className="table-responsive">
+                <table className="table table-hover align-middle mb-0">
+                  <thead>
+                    <tr>
+                      <th>Role</th>
+                      <th>Company</th>
+                      <th>Status</th>
+                      <th className="text-end">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {applications.slice(0, 4).map((app) => (
+                      <tr key={app._id}>
+                        <td className="fw-semibold">{app.job?.title || 'Hiring Role'}</td>
+                        <td style={{ color: 'var(--hv-text-secondary)' }}>{app.company?.companyName || 'Company'}</td>
+                        <td><StatusBadge status={app.status} /></td>
+                        <td className="text-end">
+                          <Link to={`/student/admit-card/${app._id}`} className="btn btn-sm btn-outline-secondary">
+                            Admit Card
+                          </Link>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+
+            {recommendedJobs.length > 0 && (
+              <div className="mt-4 pt-3 border-top">
+                <div className="d-flex justify-content-between align-items-center mb-2">
+                  <span className="small fw-semibold text-uppercase tracking-wider" style={{ color: 'var(--hv-text-secondary)' }}>
+                    Recommended Openings
+                  </span>
+                  <Link to="/student/jobs" className="small">View all</Link>
+                </div>
+                <div className="row g-2">
+                  {recommendedJobs.map((job) => (
+                    <div className="col-md-4" key={job._id}>
+                      <Link
+                        to="/student/jobs"
+                        className="hv-card-elevated p-2.5 d-block text-decoration-none h-100"
+                      >
+                        <div className="small fw-semibold text-truncate" style={{ color: 'var(--hv-text-primary)' }}>
+                          {job.title}
+                        </div>
+                        <div className="text-truncate" style={{ fontSize: '0.73rem', color: 'var(--hv-text-secondary)' }}>
+                          {job.company?.companyName}
+                        </div>
+                        <div className="mt-1 d-flex align-items-center gap-1" style={{ fontSize: '0.7rem', color: 'var(--hv-accent)' }}>
+                          <FiMapPin size={11} /> {job.location}
+                        </div>
+                      </Link>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </PageTransition>
+  );
+};
+
+export default StudentDashboard;
