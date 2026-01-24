@@ -188,3 +188,194 @@ const StudentLiveQueue = () => {
                 </button>
                 <button
                   type="button"
+                  className="btn btn-primary rounded-circle"
+                  style={{ width: '56px', height: '56px' }}
+                  onClick={handleAcceptCall}
+                  aria-label="Accept voice alert"
+                >
+                  <FiVolume2 size={20} />
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Active Voice Banner */}
+      {callActive && (
+        <div
+          className="hv-card p-3 mb-4 d-flex align-items-center justify-content-between gap-3"
+          style={{ backgroundColor: 'var(--hv-secondary-soft)', borderColor: 'var(--hv-secondary)' }}
+        >
+          <div className="d-flex align-items-center gap-2">
+            <FiVolume2 size={18} style={{ color: 'var(--hv-secondary)' }} />
+            <span className="fw-semibold small">AI Smart Voice Announcement in progress...</span>
+          </div>
+          <button type="button" className="btn btn-sm btn-outline-secondary" onClick={handleDeclineCall}>
+            Stop
+          </button>
+        </div>
+      )}
+
+      <PageHeader
+        title="Live Interview Queue"
+        subtitle="Real-time queue position, estimated wait timer, and automated voice turn alerts."
+        badge={liveQueue ? <StatusBadge status={liveQueue.participant.interviewStatus} pulse /> : null}
+      />
+
+      {!liveQueue ? (
+        <EmptyState
+          icon={<FiClock size={22} />}
+          title="No Active Interview Drive Enrolled"
+          description="You will appear here automatically once a recruiter starts the live queue for one of your applied roles."
+        />
+      ) : (
+        <div className="row g-3">
+          <div className="col-lg-8">
+            {/* Queue Position Hero Card */}
+            <div className="hv-card p-4 mb-3 text-start" style={{ borderLeft: '3px solid var(--hv-accent)' }}>
+              <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+                <StatusBadge status={liveQueue.participant.interviewStatus} pulse />
+                <span className="small font-mono" style={{ color: 'var(--hv-text-secondary)' }}>
+                  Role: {liveQueue.queue?.job?.title}
+                </span>
+              </div>
+
+              <div className="row align-items-center g-4">
+                <div className="col-md-5 border-end">
+                  <span className="small text-uppercase tracking-wider fw-semibold d-block mb-1" style={{ color: 'var(--hv-text-secondary)' }}>
+                    Queue Position
+                  </span>
+                  <div className="font-mono fw-bold" style={{ fontSize: '3.5rem', lineHeight: 1, color: 'var(--hv-accent)' }}>
+                    #{liveQueue.participant.queuePosition > 0 ? liveQueue.participant.queuePosition : '—'}
+                  </div>
+                  <p className="small mt-2 mb-0" style={{ color: 'var(--hv-text-secondary)' }}>
+                    {liveQueue.aheadCount > 0
+                      ? `${liveQueue.aheadCount} candidate${liveQueue.aheadCount > 1 ? 's' : ''} ahead of you`
+                      : liveQueue.participant.interviewStatus === 'current'
+                        ? 'Your turn now — report immediately to the venue.'
+                        : 'You are next in line.'}
+                  </p>
+                </div>
+
+                <div className="col-md-7">
+                  <div className="d-flex flex-column gap-3">
+                    <div className="d-flex align-items-center gap-3">
+                      <div className="hv-icon-box" style={{ backgroundColor: 'var(--hv-accent-soft)', color: 'var(--hv-accent)' }}>
+                        <FiClock size={17} />
+                      </div>
+                      <div>
+                        <span className="small d-block" style={{ color: 'var(--hv-text-secondary)' }}>Estimated Wait</span>
+                        <span className="fw-bold font-mono">{liveQueue.estimatedWaitMinutes} Minutes</span>
+                      </div>
+                    </div>
+
+                    <div className="d-flex align-items-center gap-3">
+                      <div className="hv-icon-box" style={{ backgroundColor: 'var(--hv-secondary-soft)', color: 'var(--hv-secondary)' }}>
+                        <FiMapPin size={17} />
+                      </div>
+                      <div>
+                        <span className="small d-block" style={{ color: 'var(--hv-text-secondary)' }}>Interview Venue</span>
+                        <span className="fw-bold">{liveQueue.queue?.venue}</span>
+                      </div>
+                    </div>
+
+                    <div className="d-flex align-items-center gap-3">
+                      <div className="hv-icon-box" style={{ backgroundColor: 'var(--hv-info-soft)', color: 'var(--hv-info)' }}>
+                        <FiUser size={17} />
+                      </div>
+                      <div>
+                        <span className="small d-block" style={{ color: 'var(--hv-text-secondary)' }}>Company Host</span>
+                        <span className="fw-bold">{liveQueue.queue?.company?.companyName}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-4 pt-3 border-top">
+                <div className="d-flex justify-content-between small mb-1.5" style={{ color: 'var(--hv-text-secondary)' }}>
+                  <span>Turn Proximity</span>
+                  <span className="font-mono">{Math.max(10, 100 - liveQueue.participant.queuePosition * 10)}%</span>
+                </div>
+                <div className="progress" style={{ height: '7px' }}>
+                  <div
+                    className="progress-bar"
+                    style={{ width: `${Math.max(10, 100 - liveQueue.participant.queuePosition * 10)}%` }}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Voice Simulator Control */}
+            <div className="hv-card p-3 mb-3 d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2">
+              <div className="d-flex align-items-center gap-2 small fw-semibold">
+                <FiVolume2 size={17} style={{ color: 'var(--hv-accent)' }} />
+                <span>Voice Turn Alert Preview</span>
+              </div>
+              <button
+                type="button"
+                className="btn btn-sm btn-outline-primary"
+                onClick={() =>
+                  triggerVoiceCall(
+                    `Testing Hirovate smart voice notification. Welcome, ${
+                      liveQueue.participant.studentProfile?.firstName || 'Candidate'
+                    }. Ready for live drive.`
+                  )
+                }
+              >
+                Test Voice Call Simulator
+              </button>
+            </div>
+
+            {/* Live Placement Notifications */}
+            <div className="hv-card p-4 text-start">
+              <h5 className="fw-bold mb-3 fs-widget">Live Queue Notifications</h5>
+              {notifications.length > 0 ? (
+                <div className="d-flex flex-column gap-2">
+                  {notifications.map((n) => (
+                    <div key={n._id} className="hv-card-elevated p-3 d-flex align-items-start gap-3">
+                      <span className="mt-0.5">
+                        {n.type === 'turn_arrived' ? (
+                          <FiAlertCircle size={17} style={{ color: 'var(--hv-danger)' }} />
+                        ) : n.type === 'turn_near' ? (
+                          <FiVolume2 size={17} style={{ color: 'var(--hv-warning)' }} />
+                        ) : (
+                          <FiCheckCircle size={17} style={{ color: 'var(--hv-secondary)' }} />
+                        )}
+                      </span>
+                      <div className="flex-grow-1">
+                        <div className="small fw-semibold">{n.message}</div>
+                        <div className="font-mono" style={{ fontSize: '0.72rem', color: 'var(--hv-text-secondary)' }}>
+                          {new Date(n.sentAt).toLocaleTimeString()}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="hv-card-elevated p-4 text-center small" style={{ color: 'var(--hv-text-secondary)' }}>
+                  No notifications logged yet. Keep this tab open for live Socket.IO updates.
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="col-lg-4">
+            <div className="hv-card p-4 text-start h-100">
+              <h5 className="fw-bold mb-3 fs-widget">Queue Instructions</h5>
+              <ol className="small ps-3 mb-0 d-flex flex-column gap-3" style={{ color: 'var(--hv-text-secondary)' }}>
+                <li>Keep this live tracker open during the Hirovate placement drive.</li>
+                <li>Queue position and estimated wait times update automatically via Socket.IO without refreshing.</li>
+                <li>When your turn reaches position #1, a simulated AI voice call alert will notify you.</li>
+                <li>When your turn arrives, report immediately to <strong style={{ color: 'var(--hv-text-primary)' }}>{liveQueue.queue?.venue}</strong>.</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      )}
+    </PageTransition>
+  );
+};
+
+export default StudentLiveQueue;
