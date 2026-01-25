@@ -192,3 +192,197 @@ const ApplicantManagement = () => {
                               <FiXCircle /> Rejected
                             </button>
                             <button className="btn btn-sm btn-outline-warning d-flex align-items-center gap-1" onClick={() => handleUpdateStatus(app._id, 'applied')}>
+                              <FiClock /> Mark Pending
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="text-center py-5">
+            <FiUsers className="text-muted display-4 mb-3" />
+            <h5 className="fw-bold text-dark">No Active Applications</h5>
+            <p className="text-muted small">As soon as students book interview slots for your posted vacancies, they will display here.</p>
+          </div>
+        )}
+      </div>
+
+      {/* Candidate Dossier Inspection Modal */}
+      {selectedApp && (
+        <div className="modal show d-block" style={{ backgroundColor: 'var(--hv-backdrop)', zIndex: 1080 }}>
+          <div className="modal-dialog modal-dialog-centered modal-lg">
+            <div className="modal-content border-0 shadow-lg">
+              <div className="modal-header py-3">
+                <h5 className="modal-title fw-bold">Candidate Placements Dossier</h5>
+                <button type="button" className="btn-close" onClick={() => setSelectedApp(null)} aria-label="Close"></button>
+              </div>
+              <div className="modal-body p-4" style={{ maxHeight: '75vh', overflowY: 'auto' }}>
+                <div className="text-center mb-4 bg-light p-3 rounded shadow-sm">
+                  <img 
+                    src={selectedApp.studentProfile?.profileImageUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(selectedApp.student?.name || 'User')}&background=2b5c8f&color=fff&size=80`} 
+                    alt="Candidate Avatar" 
+                    className="rounded-circle mb-2 border border-3 border-white shadow-sm"
+                    style={{ width: '80px', height: '80px', objectFit: 'cover' }}
+                  />
+                  <h4 className="fw-bold text-dark mb-0">{selectedApp.student?.name}</h4>
+                  <p className="text-muted mb-1">{selectedApp.student?.email} • {selectedApp.student?.phone || 'Contact pending'}</p>
+                  
+                  {/* Hirovate Verified Grades */}
+                  <div className="d-flex justify-content-center gap-2 mt-2">
+                    <span className="badge bg-success-light text-success fw-bold px-3 py-1.5 rounded-pill">
+                      Hirovate Course: {selectedApp.studentProfile?.courseName || 'Full Stack Placement Prep'}
+                    </span>
+                    <span className="badge bg-warning-light text-warning fw-bold px-3 py-1.5 rounded-pill">
+                      Hirovate Grade: {selectedApp.studentProfile?.courseGrade || 'A+ Grade'}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="row g-3">
+                  <div className="col-md-6">
+                    <h6 className="fw-bold text-primary mb-2">Personal Details</h6>
+                    <div className="p-3 border rounded bg-white shadow-sm" style={{ minHeight: '160px' }}>
+                      <div className="row g-2">
+                        <div className="col-4 small text-muted">Full Name:</div>
+                        <div className="col-8 small fw-semibold text-dark">
+                          {selectedApp.studentProfile?.salutation || ''} {selectedApp.studentProfile?.firstName || selectedApp.student?.name || ''} {selectedApp.studentProfile?.lastName || ''}
+                        </div>
+                        <div className="col-4 small text-muted">Contact:</div>
+                        <div className="col-8 small fw-semibold text-dark">{selectedApp.studentProfile?.contactNumber || selectedApp.student?.phone || 'N/A'}</div>
+                        <div className="col-4 small text-muted">Email:</div>
+                        <div className="col-8 small fw-semibold text-dark">{selectedApp.studentProfile?.email || selectedApp.student?.email || 'N/A'}</div>
+                        <div className="col-4 small text-muted">DOB:</div>
+                        <div className="col-8 small fw-semibold text-dark">{selectedApp.studentProfile?.dob || 'N/A'}</div>
+                        <div className="col-4 small text-muted">Gender:</div>
+                        <div className="col-8 small fw-semibold text-dark">{selectedApp.studentProfile?.gender || 'N/A'}</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="col-md-6">
+                    <h6 className="fw-bold text-primary mb-2">Address Details</h6>
+                    <div className="p-3 border rounded bg-white shadow-sm" style={{ minHeight: '160px' }}>
+                      <div className="row g-2">
+                        <div className="col-4 small text-muted">State/City:</div>
+                        <div className="col-8 small fw-semibold text-dark">{selectedApp.studentProfile?.addressDetails?.state || 'N/A'}, {selectedApp.studentProfile?.addressDetails?.city || 'N/A'}</div>
+                        <div className="col-4 small text-muted">Area/Pin:</div>
+                        <div className="col-8 small fw-semibold text-dark">{selectedApp.studentProfile?.addressDetails?.area || 'N/A'} - {selectedApp.studentProfile?.addressDetails?.pincode || 'N/A'}</div>
+                        <div className="col-4 small text-muted">Address:</div>
+                        <div className="col-8 small fw-semibold text-dark" style={{ wordBreak: 'break-all' }}>{selectedApp.studentProfile?.addressDetails?.address || 'N/A'}</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="col-md-12 mt-2">
+                    <h6 className="fw-bold text-primary mb-2">Applied Vacancy Details</h6>
+                    <div className="p-3 border rounded bg-white shadow-sm d-flex justify-content-between align-items-center">
+                      <div>
+                        <span className="text-muted small d-block">Applied Placements Role</span>
+                        <span className="fw-bold text-dark fs-5">{selectedApp.job?.role || selectedApp.job?.title || 'General Vacancy'}</span>
+                      </div>
+                      <div className="text-end">
+                        <span className="text-muted small d-block">Current Drive Status</span>
+                        <span className="badge bg-primary-light text-primary px-3 py-1.5 text-capitalize fw-bold fs-6 mt-1">{selectedApp.status}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Multiple Qualifications */}
+                  <div className="col-12 mt-3">
+                    <h6 className="fw-bold text-primary mb-2">Qualifications & Score Sheets</h6>
+                    {selectedApp.studentProfile?.educations?.length > 0 ? (
+                      <div className="table-responsive border rounded bg-white p-2">
+                        <table className="table table-sm table-hover align-middle mb-0">
+                          <thead className="bg-light">
+                            <tr>
+                              <th>Degree</th>
+                              <th>School / Board</th>
+                              <th>Passing Year</th>
+                              <th className="text-end">Result</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {selectedApp.studentProfile.educations.map((edu, idx) => (
+                              <tr key={idx}>
+                                <td className="fw-semibold text-dark">{edu.degree}</td>
+                                <td className="text-muted">{edu.school}</td>
+                                <td>{edu.year}</td>
+                                <td className="text-end">
+                                  <span className="badge bg-primary text-white px-2 py-1">
+                                    {edu.scoreType}: {edu.scoreValue}
+                                  </span>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    ) : (
+                      <div className="p-3 border rounded text-center bg-light">
+                        <span className="text-muted small">No secondary qualifications declared. Primary CGPA: {selectedApp.studentProfile?.cgpa || 'N/A'}</span>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Skills */}
+                  <div className="col-12 mt-3">
+                    <h6 className="fw-bold text-primary mb-2">Skills & Technologies</h6>
+                    <div className="d-flex flex-wrap gap-2 p-3 border rounded bg-white">
+                      {selectedApp.studentProfile?.skills?.length > 0 ? (
+                        selectedApp.studentProfile.skills.map((s, idx) => (
+                          <span key={idx} className="badge bg-primary-light text-primary px-3 py-2 rounded-pill fw-medium">{s}</span>
+                        ))
+                      ) : (
+                        <span className="text-muted small">No technologies mentioned.</span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Resume & Links */}
+                  <div className="col-12 mt-3">
+                    <h6 className="fw-bold text-primary mb-2">Resume & Placement links</h6>
+                    <div className="p-3 border rounded bg-white d-flex flex-column gap-2">
+                      {selectedApp.studentProfile?.resumeUrl ? (
+                        <div className="d-flex align-items-center justify-content-between p-2 border rounded bg-light">
+                          <span className="small fw-semibold text-dark">Active Placement Resume (Word/PDF):</span>
+                          <button type="button" onClick={() => handlePreviewResume(selectedApp.studentProfile.resumeUrl)} className="btn btn-sm btn-primary">
+                            Download / View Resume
+                          </button>
+                        </div>
+                      ) : (
+                        <span className="text-muted small">Resume link not provided.</span>
+                      )}
+
+                      {/* Socials */}
+                      <div className="d-flex gap-2 mt-2">
+                        {selectedApp.studentProfile?.socialLinks?.linkedin && (
+                          <a href={selectedApp.studentProfile.socialLinks.linkedin} target="_blank" rel="noreferrer" className="btn btn-sm btn-outline-primary flex-fill">LinkedIn Profile</a>
+                        )}
+                        {selectedApp.studentProfile?.socialLinks?.github && (
+                          <a href={selectedApp.studentProfile.socialLinks.github} target="_blank" rel="noreferrer" className="btn btn-sm btn-outline-dark flex-fill">GitHub Portfolio</a>
+                        )}
+                        {selectedApp.studentProfile?.socialLinks?.portfolio && (
+                          <a href={selectedApp.studentProfile.socialLinks.portfolio} target="_blank" rel="noreferrer" className="btn btn-sm btn-outline-secondary flex-fill">Personal Website</a>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="modal-footer bg-light border-0 py-3" style={{ borderBottomLeftRadius: '1rem', borderBottomRightRadius: '1rem' }}>
+                <button type="button" className="btn btn-secondary px-4 fw-bold" onClick={() => setSelectedApp(null)}>Close inspection</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </PageTransition>
+  );
+};
+
+export default ApplicantManagement;
