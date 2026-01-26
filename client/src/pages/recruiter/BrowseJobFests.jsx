@@ -166,3 +166,171 @@ const BrowseJobFests = () => {
             <div className="premium-card p-4 h-100">
               <h5 className="fw-bold text-main mb-4">Participation Application Form</h5>
               <form onSubmit={handleSubmitApplication}>
+                <div className="mb-3">
+                  <label className="form-label small fw-semibold text-muted">Why do you want to hire at this specific JobFest? *</label>
+                  <textarea 
+                    className="form-control" 
+                    rows="3" 
+                    placeholder="Describe your goals and hiring requirements..."
+                    value={reason} 
+                    onChange={(e) => setReason(e.target.value)} 
+                    required 
+                  />
+                </div>
+
+                <div className="mb-3">
+                  <div className="d-flex justify-content-between align-items-center mb-2">
+                    <label className="form-label small fw-semibold text-muted mb-0">Hiring Roles Intended to Offer *</label>
+                    <button type="button" className="btn btn-sm btn-link text-primary p-0 text-decoration-none fw-semibold" onClick={handleAddRole}>+ Add Role</button>
+                  </div>
+                  
+                  {rolesOffered.map((role, idx) => (
+                    <div className="row g-2 align-items-center mb-2" key={idx}>
+                      <div className="col-md-5">
+                        <input 
+                          type="text" 
+                          className="form-control form-control-sm" 
+                          placeholder="e.g. Software Engineer" 
+                          value={role.title}
+                          onChange={(e) => handleRoleChange(idx, 'title', e.target.value)}
+                          required
+                        />
+                      </div>
+                      <div className="col-md-4">
+                        <input 
+                          type="text" 
+                          className="form-control form-control-sm" 
+                          placeholder="e.g. 8-10 LPA" 
+                          value={role.package}
+                          onChange={(e) => handleRoleChange(idx, 'package', e.target.value)}
+                        />
+                      </div>
+                      <div className="col-md-2">
+                        <input 
+                          type="number" 
+                          className="form-control form-control-sm" 
+                          placeholder="1"
+                          value={role.vacancies}
+                          onChange={(e) => handleRoleChange(idx, 'vacancies', parseInt(e.target.value) || 1)}
+                          min="1"
+                          required
+                        />
+                      </div>
+                      <div className="col-md-1 text-end">
+                        {rolesOffered.length > 1 && (
+                          <button type="button" className="btn btn-link text-danger p-0" onClick={() => handleRemoveRole(idx)}>&times;</button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="mb-4">
+                  <label className="form-label small fw-semibold text-muted">Additional Verification Docs (PDF/Image)</label>
+                  <input type="file" className="form-control form-control-sm" accept="application/pdf,image/*" onChange={handleDocUpload} />
+                </div>
+
+                <div className="d-grid mt-4">
+                  <button type="submit" className="btn btn-primary d-flex align-items-center justify-content-center gap-2 py-2 fw-semibold" disabled={submitting}>
+                    {submitting ? 'Submitting...' : 'Submit Participation Request'} <FiSend />
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </motion.div>
+      ) : activeTab === 'browse' ? (
+        /* Open JobFests List */
+        jobFests.length === 0 ? (
+          <div className="text-center py-5 bg-white shadow-sm rounded-4 p-5">
+            <FiCalendar size={50} className="text-muted mb-3" />
+            <h5 className="fw-bold text-dark">No Open JobFests Available</h5>
+            <p className="text-muted max-width-500 mx-auto">There are no live JobFest drives currently accepting company applications. Check back later!</p>
+          </div>
+        ) : (
+          <div className="row g-4">
+            {jobFests.map(jf => (
+              <div className="col-md-6 col-lg-4" key={jf._id}>
+                <div className="card border-0 shadow-sm rounded-4 h-100 overflow-hidden hover-lift flex-column justify-content-between d-flex">
+                  <div style={{ height: '120px', backgroundColor: 'var(--hv-elevated)' }}>
+                    {jf.coverBannerUrl ? (
+                      <img src={jf.coverBannerUrl} alt={jf.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                    ) : (
+                      <div className="d-flex align-items-center justify-content-center h-100 text-muted small fw-bold">
+                        Hirovate Host Event
+                      </div>
+                    )}
+                  </div>
+                  
+                  <div className="p-4 flex-grow-1">
+                    <h5 className="fw-bold text-dark mb-1 text-truncate">{jf.title}</h5>
+                    <span className="badge bg-light text-dark border small mb-3">{jf.category}</span>
+                    
+                    <div className="d-flex align-items-center gap-2 text-muted small mb-2">
+                      <FiCalendar size={14} />
+                      <span>{new Date(jf.startDate).toLocaleDateString()} to {new Date(jf.endDate).toLocaleDateString()}</span>
+                    </div>
+
+                    <div className="d-flex align-items-center gap-2 text-muted small mb-3">
+                      <FiMapPin size={14} />
+                      <span className="text-truncate">{jf.venueName}, {jf.city}</span>
+                    </div>
+                  </div>
+
+                  <div className="p-4 pt-0">
+                    <button className="btn btn-outline-primary w-100 fw-semibold" onClick={() => setSelectedJf(jf)}>
+                      Apply to Participate
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )
+      ) : (
+        /* My Applications Tracker */
+        applications.length === 0 ? (
+          <div className="text-center py-5 bg-white shadow-sm rounded-4 p-5">
+            <FiAlertCircle size={50} className="text-muted mb-3" />
+            <h5 className="fw-bold text-dark">No Applications Found</h5>
+            <p className="text-muted max-width-500 mx-auto">You have not submitted participation applications for any JobFests yet.</p>
+          </div>
+        ) : (
+          <div className="table-responsive">
+            <table className="table align-middle">
+              <thead className="table-light">
+                <tr>
+                  <th>JobFest</th>
+                  <th>Venue</th>
+                  <th>Dates</th>
+                  <th>Intended Roles</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {applications.map(app => (
+                  <tr key={app._id}>
+                    <td className="fw-semibold">{app.jobFest?.title}</td>
+                    <td>{app.jobFest?.venueName}</td>
+                    <td className="small">{app.jobFest?.startDate ? new Date(app.jobFest.startDate).toLocaleDateString() : ''}</td>
+                    <td>
+                      {app.rolesOffered?.map(r => r.title).join(', ')}
+                    </td>
+                    <td>
+                      {getStatusBadge(app.status)}
+                      {app.status === 'rejected' && app.rejectionReason && (
+                        <p className="mb-0 text-danger mt-1 small">Reason: {app.rejectionReason}</p>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )
+      )}
+    </div>
+  );
+};
+
+export default BrowseJobFests;
