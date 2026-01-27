@@ -184,3 +184,189 @@ const CompanyProfileSetup = () => {
                   {profile.companyName?.charAt(0) || 'C'}
                 </div>
               )
+            ) : (
+              <div className="position-relative d-inline-block mx-auto mb-3">
+                {profile.logoUrl ? (
+                  <img 
+                    src={profile.logoUrl} 
+                    alt="Company Logo" 
+                    className="rounded-circle border border-4 border-light shadow-sm"
+                    style={{ width: '80px', height: '80px', objectFit: 'cover' }}
+                  />
+                ) : (
+                  <div className="rounded-circle bg-primary-light text-primary d-flex align-items-center justify-content-center fw-bold" style={{ width: 80, height: 80, fontSize: '2rem' }}>
+                    {profile.companyName?.charAt(0) || 'C'}
+                  </div>
+                )}
+                <label 
+                  className="btn btn-sm btn-primary rounded-circle position-absolute bottom-0 end-0 d-flex align-items-center justify-content-center" 
+                  style={{ width: 28, height: 28, cursor: 'pointer', padding: 0 }}
+                  title="Change Company Logo"
+                >
+                  <span style={{ fontSize: '1.1rem', lineHeight: '24px', fontWeight: 'bold' }}>+</span>
+                  <input 
+                    type="file" 
+                    accept="image/*" 
+                    className="d-none" 
+                    onChange={handleLogoChange} 
+                  />
+                </label>
+              </div>
+            )}
+            <h5 className="fw-bold text-dark mb-1">{profile.companyName}</h5>
+            <span className="badge bg-primary-light text-primary mb-4 px-3 py-2 rounded-pill text-capitalize">{profile.industry || 'Tech'}</span>
+
+            <hr className="my-4" />
+
+            <div className="text-start d-flex flex-column gap-3 small text-muted">
+              <div className="d-flex align-items-center gap-2"><FiGlobe /> <a href={profile.website} target="_blank" rel="noreferrer" className="text-decoration-none">{profile.website || 'N/A'}</a></div>
+              <div className="d-flex align-items-center gap-2"><FiMapPin /> <span>{profile.location || 'N/A'}</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div className="col-lg-8">
+          <div className="premium-card p-4">
+            <form onSubmit={handleSave}>
+              <div className="row g-3">
+                <div className="col-md-6">
+                  <label className="form-label small fw-semibold text-muted">Company Name</label>
+                  <input 
+                    type="text" 
+                    className="form-control" 
+                    value={profile.companyName} 
+                    onChange={e => setProfile({ ...profile, companyName: e.target.value })}
+                    disabled={!isEditing} 
+                    required 
+                  />
+                </div>
+                <div className="col-md-6">
+                  <label className="form-label small fw-semibold text-muted">Industry Domain</label>
+                  <input 
+                    type="text" 
+                    className="form-control" 
+                    value={profile.industry} 
+                    onChange={e => setProfile({ ...profile, industry: e.target.value })}
+                    disabled={!isEditing} 
+                    required 
+                  />
+                </div>
+                <div className="col-md-6">
+                  <label className="form-label small fw-semibold text-muted">Website Link</label>
+                  <input 
+                    type="url" 
+                    className="form-control" 
+                    value={profile.website} 
+                    onChange={e => setProfile({ ...profile, website: e.target.value })}
+                    disabled={!isEditing} 
+                    required 
+                  />
+                </div>
+                <div className="col-md-6">
+                  <label className="form-label small fw-semibold text-muted">Headquarters Location</label>
+                  <input 
+                    type="text" 
+                    className="form-control" 
+                    value={profile.location} 
+                    onChange={e => setProfile({ ...profile, location: e.target.value })}
+                    disabled={!isEditing} 
+                    required 
+                  />
+                </div>
+                <div className="col-12">
+                  <label className="form-label small fw-semibold text-muted">Corporate Description</label>
+                  <textarea 
+                    className="form-control" 
+                    rows="6"
+                    value={profile.description} 
+                    onChange={e => setProfile({ ...profile, description: e.target.value })}
+                    disabled={!isEditing} 
+                    required 
+                  />
+                </div>
+
+                {/* Hirovate Driving Days Attendance Hours */}
+                <div className="col-12 mt-4">
+                  <h6 className="fw-bold text-primary border-bottom pb-2 mb-3">Hirovate Attendance Schedules</h6>
+                  <div className="row g-3">
+                    {profile.attendanceTimings && profile.attendanceTimings.length > 0 ? (
+                      profile.attendanceTimings.map((timing, index) => (
+                        <div className="col-md-6" key={index}>
+                          <div className="p-3 border rounded-3 bg-light">
+                            <div className="d-flex align-items-center justify-content-between mb-2">
+                              <span className="fw-bold text-dark">Day {index + 1}: {new Date(timing.date).toLocaleDateString()}</span>
+                              {isEditing ? (
+                                <div className="form-check form-switch ms-0">
+                                  <input 
+                                    className="form-check-input" 
+                                    type="checkbox" 
+                                    checked={timing.attending} 
+                                    onChange={(e) => {
+                                      const updated = [...profile.attendanceTimings];
+                                      updated[index].attending = e.target.checked;
+                                      setProfile({ ...profile, attendanceTimings: updated });
+                                    }}
+                                  />
+                                </div>
+                              ) : (
+                                <span className={`badge ${timing.attending ? 'bg-success' : 'bg-secondary'} rounded-pill`}>
+                                  {timing.attending ? 'Attending' : 'Not Attending'}
+                                </span>
+                              )}
+                            </div>
+
+                            {timing.attending && (
+                              <div className="mt-3">
+                                <div className="mb-2">
+                                  <label className="form-label small mb-1 text-muted d-block" style={{ fontSize: '0.75rem' }}>Coming Time</label>
+                                  <TimeSelectGroup 
+                                    value={timing.startTime}
+                                    onChange={(val) => {
+                                      const updated = [...profile.attendanceTimings];
+                                      updated[index].startTime = val;
+                                      setProfile({ ...profile, attendanceTimings: updated });
+                                    }}
+                                    disabled={!isEditing}
+                                  />
+                                </div>
+                                <div>
+                                  <label className="form-label small mb-1 text-muted d-block" style={{ fontSize: '0.75rem' }}>Leaving Time</label>
+                                  <TimeSelectGroup 
+                                    value={timing.endTime}
+                                    onChange={(val) => {
+                                      const updated = [...profile.attendanceTimings];
+                                      updated[index].endTime = val;
+                                      setProfile({ ...profile, attendanceTimings: updated });
+                                    }}
+                                    disabled={!isEditing}
+                                  />
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      ))
+                    ) : (
+                      <p className="text-muted small col-12 mb-0">No attendance hours initialized yet. Save details to generate.</p>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {isEditing && (
+                <div className="d-flex gap-2 justify-content-end mt-4">
+                  <button type="button" className="btn btn-outline-secondary" onClick={() => setIsEditing(false)}>Cancel</button>
+                  <button type="submit" className="btn btn-primary d-flex align-items-center gap-2" disabled={saving}>
+                    <FiSave /> {saving ? 'Saving...' : 'Save Configuration'}
+                  </button>
+                </div>
+              )}
+            </form>
+          </div>
+        </div>
+      </div>
+    </PageTransition>
+  );
+};
+
+export default CompanyProfileSetup;
