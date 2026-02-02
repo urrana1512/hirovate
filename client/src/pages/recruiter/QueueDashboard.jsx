@@ -193,3 +193,198 @@ const QueueDashboard = () => {
       ) : (
         <div className="row g-3">
           <div className="col-lg-8">
+            {/* Active Interviewing Candidate Card */}
+            <div className="hv-card p-4 mb-3 text-start" style={{ borderLeft: '3px solid var(--hv-accent)' }}>
+              <div className="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <StatusBadge
+                  status={queueData.queue.queueStatus === 'active' ? 'current' : queueData.queue.queueStatus}
+                  pulse={queueData.queue.queueStatus === 'active'}
+                  label={queueData.queue.queueStatus === 'active' ? 'Live Interview Desk' : 'Queue Paused'}
+                />
+                {queueData.queue.queueStatus === 'active' ? (
+                  <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => handleToggleQueue('paused')}>
+                    <FiPause size={13} /> Pause Line
+                  </button>
+                ) : (
+                  <button type="button" className="btn btn-sm btn-primary" onClick={() => handleToggleQueue('active')}>
+                    <FiPlay size={13} /> Resume Line
+                  </button>
+                )}
+              </div>
+
+              {queueData.queue.currentCandidate ? (
+                <div className="row align-items-center g-3">
+                  <div className="col-md-7">
+                    <h4 className="fw-bold mb-1">{queueData.queue.currentCandidate.student?.name}</h4>
+                    <p className="small font-mono mb-3" style={{ color: 'var(--hv-text-secondary)' }}>
+                      {queueData.queue.currentCandidate.student?.email}
+                    </p>
+
+                    <div className="d-flex flex-wrap gap-2 mb-4">
+                      <span className="badge rounded-pill px-2.5 py-1.5 font-mono" style={{ backgroundColor: 'var(--hv-accent-soft)', color: 'var(--hv-accent)' }}>
+                        CGPA: {queueData.queue.currentCandidate.studentProfile?.cgpa || '8.5'}
+                      </span>
+                      <span className="badge rounded-pill px-2.5 py-1.5" style={{ backgroundColor: 'var(--hv-secondary-soft)', color: 'var(--hv-secondary)' }}>
+                        Grade: {queueData.queue.currentCandidate.studentProfile?.courseGrade || 'A+'}
+                      </span>
+                      <span className="badge rounded-pill px-2.5 py-1.5" style={{ backgroundColor: 'var(--hv-info-soft)', color: 'var(--hv-info)' }}>
+                        {queueData.queue.currentCandidate.studentProfile?.courseName || 'Fullstack'}
+                      </span>
+                    </div>
+
+                    <div className="d-flex gap-2 flex-wrap">
+                      <button type="button" className="btn btn-primary" onClick={handleNextCandidate}>
+                        <FiUserCheck size={15} /> Complete &amp; Call Next
+                      </button>
+                      <button type="button" className="btn btn-outline-danger" onClick={handleMarkAbsent}>
+                        <FiUserMinus size={15} /> Mark Absent
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="col-md-5 text-center border-start">
+                    <FiClock size={28} className="mb-2" style={{ color: 'var(--hv-accent)' }} />
+                    <span className="small d-block" style={{ color: 'var(--hv-text-secondary)' }}>
+                      Estimated Queue Wait
+                    </span>
+                    <h4 className="fw-bold font-mono mb-0" style={{ color: 'var(--hv-accent)' }}>
+                      {queueData.queue.estimatedWaitTime} Min
+                    </h4>
+                  </div>
+                </div>
+              ) : (
+                <div className="text-center py-4">
+                  <FiUsers size={34} className="mb-2" style={{ color: 'var(--hv-text-secondary)' }} />
+                  <h6 className="fw-bold mb-1">Queue Active — Ready for First Candidate</h6>
+                  <p className="small mb-3" style={{ color: 'var(--hv-text-secondary)' }}>
+                    Call the first waiting applicant into the interview room.
+                  </p>
+                  <button type="button" className="btn btn-primary" onClick={handleNextCandidate}>
+                    <FiUserCheck size={15} /> Call First Applicant
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* Mini Analytics */}
+            <div className="row g-3 mb-3">
+              <div className="col-md-4">
+                <StatCard title="Remaining Queue" value={queueData.analytics.totalWaiting} icon={<FiUsers size={17} />} tone="accent" />
+              </div>
+              <div className="col-md-4">
+                <StatCard title="Completed" value={queueData.analytics.totalInterviewed} icon={<FiCheckCircle size={17} />} tone="secondary" />
+              </div>
+              <div className="col-md-4">
+                <StatCard title="Completion Ratio" value={`${queueData.analytics.completionRatio}%`} icon={<FiAward size={17} />} tone="info" />
+              </div>
+            </div>
+
+            {/* Lineup Table */}
+            <div className="hv-card overflow-hidden text-start">
+              <div className="px-4 py-3 border-bottom d-flex justify-content-between align-items-center">
+                <h6 className="fw-bold mb-0">Live Placement Drive Lineup</h6>
+                <span className="small font-mono" style={{ color: 'var(--hv-text-secondary)' }}>
+                  {queueData.participants?.length || 0} participants
+                </span>
+              </div>
+              {queueData.participants?.length > 0 ? (
+                <div className="table-responsive">
+                  <table className="table table-hover align-middle mb-0">
+                    <thead>
+                      <tr>
+                        <th>Pos</th>
+                        <th>Candidate</th>
+                        <th>Course / Grade</th>
+                        <th>Status</th>
+                        <th className="text-end">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {[...queueData.participants]
+                        .sort((a, b) => {
+                          if (a.queuePosition === 0) return 1;
+                          if (b.queuePosition === 0) return -1;
+                          return a.queuePosition - b.queuePosition;
+                        })
+                        .map((p) => (
+                          <tr
+                            key={p._id}
+                            style={p.interviewStatus === 'current' ? { backgroundColor: 'var(--hv-accent-soft)' } : {}}
+                          >
+                            <td className="font-mono fw-bold">
+                              {p.queuePosition > 0 ? `#${p.queuePosition}` : '—'}
+                            </td>
+                            <td>
+                              <div className="fw-semibold">{p.student?.name}</div>
+                              <div className="small font-mono" style={{ fontSize: '0.74rem', color: 'var(--hv-text-secondary)' }}>
+                                {p.student?.email}
+                              </div>
+                            </td>
+                            <td className="small">
+                              <span style={{ color: 'var(--hv-text-secondary)' }}>
+                                {p.studentProfile?.courseName || 'Fullstack'}
+                              </span>{' '}
+                              <span className="font-mono fw-semibold">
+                                ({p.studentProfile?.courseGrade || 'A'})
+                              </span>
+                            </td>
+                            <td>
+                              <StatusBadge status={p.interviewStatus} pulse={p.interviewStatus === 'current'} />
+                            </td>
+                            <td className="text-end">
+                              {p.queuePosition === 1 ? (
+                                <button type="button" className="btn btn-sm btn-outline-secondary" onClick={handleSkipCandidate}>
+                                  Delay
+                                </button>
+                              ) : p.interviewStatus === 'completed' ? (
+                                <FiCheckCircle size={17} style={{ color: 'var(--hv-secondary)' }} />
+                              ) : (
+                                <span className="small" style={{ color: 'var(--hv-text-secondary)' }}>In Line</span>
+                              )}
+                            </td>
+                          </tr>
+                        ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <div className="p-4 text-center small" style={{ color: 'var(--hv-text-secondary)' }}>
+                  No applicants in queue drive.
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="col-lg-4">
+            <div className="hv-card p-4 h-100 text-start">
+              <h5 className="fw-bold mb-2 fs-widget">Session Dossier</h5>
+              <p className="small mb-4" style={{ color: 'var(--hv-text-secondary)' }}>
+                Verify candidates before advancing the queue. All state changes sync in real time via Socket.IO.
+              </p>
+
+              <div className="hv-card-elevated p-3 mb-4 small">
+                <div style={{ color: 'var(--hv-text-secondary)' }}>Company Host</div>
+                <div className="fw-semibold mb-2">{queueData.queue.company?.companyName}</div>
+                <hr className="my-2" />
+                <div style={{ color: 'var(--hv-text-secondary)' }}>Drive Venue</div>
+                <div className="fw-semibold d-flex align-items-center gap-1" style={{ color: 'var(--hv-accent)' }}>
+                  <FiChevronRight size={14} /> {queueData.queue.venue}
+                </div>
+              </div>
+
+              <div className="hv-card-elevated p-3 text-center" style={{ borderStyle: 'dashed' }}>
+                <FiUsers size={22} className="mb-2" style={{ color: 'var(--hv-text-secondary)' }} />
+                <h6 className="fw-bold mb-1 small">Automated Voice Broadcasts</h6>
+                <p className="small mb-0" style={{ color: 'var(--hv-text-secondary)' }}>
+                  Turn-near and turn-arrived alerts automatically notify candidates at positions #1 and #0.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </PageTransition>
+  );
+};
+
+export default QueueDashboard;
