@@ -169,3 +169,174 @@ const RecruiterDashboard = () => {
         </div>
         <div className="col-sm-6 col-xl-3">
           <StatCard
+            title="Total Applicants"
+            value={stats.totalApplicants}
+            icon={<FiUsers size={18} />}
+            tone="info"
+            subtitle="Across all job drives"
+          />
+        </div>
+        <div className="col-sm-6 col-xl-3">
+          <StatCard
+            title="Shortlisted Pool"
+            value={stats.shortlistedCount}
+            icon={<FiAward size={18} />}
+            tone="secondary"
+            subtitle={`${stats.selectedCount} selected`}
+          />
+        </div>
+        <div className="col-sm-6 col-xl-3">
+          <StatCard
+            title="Interview Slots"
+            value={stats.totalSlots}
+            icon={<FiCalendar size={18} />}
+            tone="warning"
+            subtitle={`${stats.capacityLeft} seats remaining`}
+          />
+        </div>
+      </motion.div>
+
+      {/* Chart + Pipeline Funnel Summary */}
+      <div className="row g-3 mb-4">
+        <div className="col-lg-8">
+          <ChartContainer
+            title="Daily Applicant Traffic"
+            subtitle="Weekly candidate inflow across your active vacancies"
+            height={280}
+          >
+            <ResponsiveContainer>
+              <AreaChart data={chartData} margin={{ top: 10, right: 16, left: -12, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="recruiterTrendGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor={chartColors.accent} stopOpacity={0.35} />
+                    <stop offset="95%" stopColor={chartColors.accent} stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={chartColors.grid} />
+                <XAxis dataKey="name" stroke={chartColors.text} tick={{ fontSize: 11, fill: chartColors.text }} />
+                <YAxis stroke={chartColors.text} tick={{ fontSize: 11, fill: chartColors.text }} />
+                <Tooltip contentStyle={tooltipStyle} />
+                <Area
+                  type="monotone"
+                  dataKey="value"
+                  stroke={chartColors.accent}
+                  strokeWidth={2}
+                  fillOpacity={1}
+                  fill="url(#recruiterTrendGrad)"
+                  name="Applicants"
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </ChartContainer>
+        </div>
+
+        <div className="col-lg-4">
+          <div className="hv-card p-4 h-100 d-flex flex-column justify-content-between text-start">
+            <div>
+              <h5 className="fw-bold mb-1 fs-widget">Pipeline Yield</h5>
+              <p className="small mb-4" style={{ color: 'var(--hv-text-secondary)' }}>
+                Candidate conversion summary across your hiring funnel.
+              </p>
+
+              <div className="d-flex flex-column gap-3">
+                {[
+                  { label: 'Total Applicants', count: stats.totalApplicants, pct: 100, color: 'var(--hv-info)' },
+                  {
+                    label: 'Shortlisted',
+                    count: stats.shortlistedCount,
+                    pct: stats.totalApplicants ? Math.round((stats.shortlistedCount / stats.totalApplicants) * 100) : 0,
+                    color: 'var(--hv-secondary)'
+                  },
+                  {
+                    label: 'Selected Offers',
+                    count: stats.selectedCount,
+                    pct: stats.totalApplicants ? Math.round((stats.selectedCount / stats.totalApplicants) * 100) : 0,
+                    color: 'var(--hv-accent)'
+                  },
+                  {
+                    label: 'Rejected',
+                    count: stats.rejectedCount,
+                    pct: stats.totalApplicants ? Math.round((stats.rejectedCount / stats.totalApplicants) * 100) : 0,
+                    color: 'var(--hv-danger)'
+                  }
+                ].map((row) => (
+                  <div key={row.label}>
+                    <div className="d-flex justify-content-between small mb-1">
+                      <span style={{ color: 'var(--hv-text-secondary)' }}>{row.label}</span>
+                      <span className="font-mono fw-semibold">{row.count} ({row.pct}%)</span>
+                    </div>
+                    <div className="progress" style={{ height: '6px' }}>
+                      <div className="progress-bar" style={{ width: `${row.pct}%`, backgroundColor: row.color }} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="d-flex gap-2 mt-4">
+              <Link to="/recruiter/applicants" className="btn btn-outline-primary flex-grow-1">
+                Review Candidates
+              </Link>
+              <Link to="/recruiter/jobfests" className="btn btn-primary flex-grow-1">
+                Join JobFest
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Recent Applicants Table */}
+      <div className="hv-card p-4 text-start">
+        <div className="d-flex justify-content-between align-items-center mb-3">
+          <div>
+            <h5 className="fw-bold mb-0 fs-widget">Recent Applicants</h5>
+            <p className="small mb-0 mt-1" style={{ color: 'var(--hv-text-secondary)' }}>
+              Latest candidates who applied to your posted roles
+            </p>
+          </div>
+          <Link to="/recruiter/applicants" className="small fw-semibold d-inline-flex align-items-center gap-1">
+            Open ATS <FiArrowRight size={13} />
+          </Link>
+        </div>
+
+        {recentApplicants.length === 0 ? (
+          <div className="hv-card-elevated p-4 text-center small" style={{ color: 'var(--hv-text-secondary)' }}>
+            No candidates have applied yet. Post an opening or join a live JobFest drive.
+          </div>
+        ) : (
+          <div className="table-responsive">
+            <table className="table table-hover align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>Candidate</th>
+                  <th>Role</th>
+                  <th>Course / CGPA</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {recentApplicants.map((app) => (
+                  <tr key={app._id}>
+                    <td>
+                      <div className="fw-semibold">{app.student?.name || 'Candidate'}</div>
+                      <div className="small" style={{ color: 'var(--hv-text-secondary)', fontSize: '0.75rem' }}>
+                        {app.student?.email}
+                      </div>
+                    </td>
+                    <td>{app.job?.title || 'Role'}</td>
+                    <td className="font-mono small">
+                      {app.studentProfile?.courseName || '—'} · {app.studentProfile?.cgpa || 'N/A'}
+                    </td>
+                    <td><StatusBadge status={app.status} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </PageTransition>
+  );
+};
+
+export default RecruiterDashboard;
