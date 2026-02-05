@@ -276,3 +276,282 @@ const CompleteProfileWizard = ({ profile, onComplete }) => {
                       <label className="form-label small fw-semibold text-muted">Street Address *</label>
                       <input 
                         type="text" 
+                        className="form-control" 
+                        value={formData.address.street} 
+                        onChange={(e) => handleNestedChange('address', 'street', e.target.value)} 
+                        placeholder="e.g. 100 University Ave"
+                        required 
+                      />
+                    </div>
+
+                    <div className="row">
+                      <div className="col-md-4 mb-3">
+                        <label className="form-label small fw-semibold text-muted">City *</label>
+                        <input 
+                          type="text" 
+                          className="form-control" 
+                          value={formData.address.city} 
+                          onChange={(e) => handleNestedChange('address', 'city', e.target.value)} 
+                          placeholder="e.g. Stanford"
+                          required 
+                        />
+                      </div>
+                      <div className="col-md-4 mb-3">
+                        <label className="form-label small fw-semibold text-muted">State *</label>
+                        <input 
+                          type="text" 
+                          className="form-control" 
+                          value={formData.address.state} 
+                          onChange={(e) => handleNestedChange('address', 'state', e.target.value)} 
+                          placeholder="e.g. CA"
+                          required 
+                        />
+                      </div>
+                      <div className="col-md-4 mb-3">
+                        <label className="form-label small fw-semibold text-muted">Pincode *</label>
+                        <input 
+                          type="text" 
+                          className="form-control" 
+                          value={formData.address.pincode} 
+                          onChange={(e) => handleNestedChange('address', 'pincode', e.target.value)} 
+                          placeholder="e.g. 94305"
+                          required 
+                        />
+                      </div>
+                    </div>
+
+                    <div className="mb-3">
+                      <label className="form-label small fw-semibold text-muted">Registration / License Number</label>
+                      <input 
+                        type="text" 
+                        className="form-control" 
+                        value={formData.registrationNumber} 
+                        onChange={(e) => handleInputChange('registrationNumber', e.target.value)} 
+                        placeholder="e.g. REG-123456"
+                      />
+                    </div>
+
+                    <div className="mb-4">
+                      <label className="form-label small fw-semibold text-muted">Upload Verification Document (PDF/Image) *</label>
+                      <p className="text-muted small mb-2">Upload license, certificate, or affiliation letter for verification.</p>
+                      <div className="d-flex align-items-center gap-3">
+                        {formData.verificationDocUrl && (
+                          <div className="d-flex align-items-center gap-2 text-success small">
+                            <FiFileText size={20} /> Document Loaded
+                          </div>
+                        )}
+                        <label className="btn btn-outline-secondary d-flex align-items-center gap-2">
+                          <FiUpload /> Choose File (under 1MB)
+                          <input 
+                            type="file" 
+                            accept="application/pdf,image/*" 
+                            style={{ display: 'none' }} 
+                            onChange={(e) => handleFileUpload(e, (res) => handleInputChange('verificationDocUrl', res))}
+                          />
+                        </label>
+                      </div>
+                    </div>
+
+                    <div className="d-flex justify-content-between mt-4">
+                      <button type="button" className="btn btn-light d-flex align-items-center gap-2" onClick={handleBack}>
+                        <FiArrowLeft /> Back
+                      </button>
+                      <button type="button" className="btn btn-primary d-flex align-items-center gap-2 py-2 px-4" onClick={handleNext}>
+                        Next Step <FiArrowRight />
+                      </button>
+                    </div>
+                  </motion.div>
+                )}
+
+                {step === 3 && (
+                  <motion.div
+                    key="step3"
+                    initial={{ opacity: 0, x: 20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -20 }}
+                  >
+                    <h5 className="fw-bold mb-4">3. Authorized Representative Details</h5>
+
+                    <div className="mb-3">
+                      <label className="form-label small fw-semibold text-muted">Full Name *</label>
+                      <input 
+                        type="text" 
+                        className="form-control" 
+                        value={formData.representative.fullName} 
+                        onChange={(e) => handleNestedChange('representative', 'fullName', e.target.value)} 
+                        placeholder="e.g. Dr. Jane Smith"
+                        required 
+                      />
+                    </div>
+
+                    <div className="mb-3">
+                      <label className="form-label small fw-semibold text-muted">Designation *</label>
+                      <input 
+                        type="text" 
+                        className="form-control" 
+                        value={formData.representative.designation} 
+                        onChange={(e) => handleNestedChange('representative', 'designation', e.target.value)} 
+                        placeholder="e.g. Dean of Placements"
+                        required 
+                      />
+                    </div>
+
+                    <div className="row">
+                      <div className="col-md-6 mb-3">
+                        <label className="form-label small fw-semibold text-muted">Official Email *</label>
+                        <input 
+                          type="email" 
+                          className="form-control" 
+                          value={formData.representative.email} 
+                          onChange={(e) => handleNestedChange('representative', 'email', e.target.value)} 
+                          placeholder="janesmith@university.edu"
+                          required 
+                        />
+                      </div>
+                      <div className="col-md-6 mb-3">
+                        <label className="form-label small fw-semibold text-muted">Phone Number *</label>
+                        <input 
+                          type="tel" 
+                          className="form-control" 
+                          value={formData.representative.phone} 
+                          onChange={(e) => handleNestedChange('representative', 'phone', e.target.value)} 
+                          placeholder="+1 234 567 8900"
+                          required 
+                        />
+                      </div>
+                    </div>
+
+                    <div className="mb-4">
+                      <label className="form-label small fw-semibold text-muted">Government ID Proof (PDF/Image)</label>
+                      <div className="d-flex align-items-center gap-3">
+                        {formData.representative.idProofUrl && (
+                          <div className="d-flex align-items-center gap-2 text-success small">
+                            <FiFileText size={20} /> ID File Loaded
+                          </div>
+                        )}
+                        <label className="btn btn-outline-secondary d-flex align-items-center gap-2">
+                          <FiUpload /> Choose ID File (under 1MB)
+                          <input 
+                            type="file" 
+                            accept="application/pdf,image/*" 
+                            style={{ display: 'none' }} 
+                            onChange={(e) => handleFileUpload(e, (res) => handleNestedChange('representative', 'idProofUrl', res))}
+                          />
+                        </label>
+                      </div>
+                    </div>
+
+                    <div className="d-flex justify-content-between mt-4">
+                      <button type="button" className="btn btn-light d-flex align-items-center gap-2" onClick={handleBack}>
+                        <FiArrowLeft /> Back
+                      </button>
+                      <button type="button" className="btn btn-primary d-flex align-items-center gap-2 py-2 px-4" onClick={handleNext}>
+                        Next Step <FiArrowRight />
+                      </button>
+                    </div>
+                  </motion.div>
+                )}
+
+                {step === 4 && (
+                  <motion.div
+                    key="step4"
+                    initial={{ opacity: 0, x: 20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -20 }}
+                  >
+                    <h5 className="fw-bold mb-4">4. Hosting Intent Declaration</h5>
+
+                    <div className="mb-3">
+                      <label className="form-label small fw-semibold text-muted">Why do you want to organize a JobFest on Hirovate? *</label>
+                      <textarea 
+                        className="form-control" 
+                        rows="3"
+                        value={formData.intent.why} 
+                        onChange={(e) => handleNestedChange('intent', 'why', e.target.value)} 
+                        placeholder="State your main goals..."
+                        required
+                      />
+                    </div>
+
+                    <div className="mb-3">
+                      <label className="form-label small fw-semibold text-muted d-block">Have you organized recruitment drives or placement events before?</label>
+                      <div className="form-check form-check-inline">
+                        <input 
+                          className="form-check-input" 
+                          type="radio" 
+                          name="prevOrg" 
+                          id="prevOrgYes" 
+                          checked={formData.intent.organizedBefore === true}
+                          onChange={() => handleNestedChange('intent', 'organizedBefore', true)}
+                        />
+                        <label className="form-check-label" htmlFor="prevOrgYes">Yes</label>
+                      </div>
+                      <div className="form-check form-check-inline">
+                        <input 
+                          className="form-check-input" 
+                          type="radio" 
+                          name="prevOrg" 
+                          id="prevOrgNo" 
+                          checked={formData.intent.organizedBefore === false}
+                          onChange={() => handleNestedChange('intent', 'organizedBefore', false)}
+                        />
+                        <label className="form-check-label" htmlFor="prevOrgNo">No</label>
+                      </div>
+                    </div>
+
+                    {formData.intent.organizedBefore && (
+                      <div className="mb-3">
+                        <label className="form-label small fw-semibold text-muted">Describe your past event experience</label>
+                        <textarea 
+                          className="form-control" 
+                          rows="2"
+                          value={formData.intent.pastExperience} 
+                          onChange={(e) => handleNestedChange('intent', 'pastExperience', e.target.value)} 
+                          placeholder="Scale, companies hosted, dates..."
+                        />
+                      </div>
+                    )}
+
+                    <div className="row">
+                      <div className="col-md-6 mb-3">
+                        <label className="form-label small fw-semibold text-muted">Expected scale (Number of candidates)</label>
+                        <input 
+                          type="number" 
+                          className="form-control" 
+                          value={formData.intent.expectedStudents} 
+                          onChange={(e) => handleNestedChange('intent', 'expectedStudents', e.target.value)} 
+                          placeholder="e.g. 500"
+                        />
+                      </div>
+                      <div className="col-md-6 mb-3">
+                        <label className="form-label small fw-semibold text-muted">Expected scale (Number of companies)</label>
+                        <input 
+                          type="number" 
+                          className="form-control" 
+                          value={formData.intent.expectedCompanies} 
+                          onChange={(e) => handleNestedChange('intent', 'expectedCompanies', e.target.value)} 
+                          placeholder="e.g. 30"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="d-flex justify-content-between mt-5">
+                      <button type="button" className="btn btn-light d-flex align-items-center gap-2" onClick={handleBack}>
+                        <FiArrowLeft /> Back
+                      </button>
+                      <button type="submit" className="btn btn-success d-flex align-items-center gap-2 py-2 px-5 fw-bold" disabled={loading}>
+                        {loading ? 'Submitting...' : 'Submit Profile Wizard'} <FiCheck />
+                      </button>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default CompleteProfileWizard;
