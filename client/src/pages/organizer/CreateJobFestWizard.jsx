@@ -230,3 +230,235 @@ const CreateJobFestWizard = ({ jobFest, onCancel, onSuccess }) => {
                   value={formData.address} 
                   onChange={(e) => handleInputChange('address', e.target.value)}
                   placeholder="e.g. 500 University Avenue"
+                  required
+                />
+              </div>
+
+              <div className="row">
+                <div className="col-md-4 mb-3">
+                  <label className="form-label small fw-semibold text-muted">City *</label>
+                  <input type="text" className="form-control" value={formData.city} onChange={(e) => handleInputChange('city', e.target.value)} required />
+                </div>
+                <div className="col-md-4 mb-3">
+                  <label className="form-label small fw-semibold text-muted">State *</label>
+                  <input type="text" className="form-control" value={formData.state} onChange={(e) => handleInputChange('state', e.target.value)} required />
+                </div>
+                <div className="col-md-4 mb-3">
+                  <label className="form-label small fw-semibold text-muted">Event Mode</label>
+                  <select className="form-select" value={formData.mode} onChange={(e) => handleInputChange('mode', e.target.value)}>
+                    <option value="In-person">In-person</option>
+                    <option value="Hybrid">Hybrid</option>
+                    <option value="Virtual">Virtual</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="row">
+                <div className="col-md-6 mb-3">
+                  <label className="form-label small fw-semibold text-muted">Start Date *</label>
+                  <input type="date" className="form-control" value={formData.startDate} onChange={(e) => handleInputChange('startDate', e.target.value)} required />
+                </div>
+                <div className="col-md-6 mb-3">
+                  <label className="form-label small fw-semibold text-muted">End Date *</label>
+                  <input type="date" className="form-control" value={formData.endDate} onChange={(e) => handleInputChange('endDate', e.target.value)} required />
+                </div>
+              </div>
+
+              <div className="d-flex justify-content-between mt-4">
+                <button type="button" className="btn btn-light" onClick={handleBack}><FiArrowLeft /> Back</button>
+                <button type="button" className="btn btn-primary d-flex align-items-center gap-2" onClick={handleNext}>Next <FiArrowRight /></button>
+              </div>
+            </motion.div>
+          )}
+
+          {step === 3 && (
+            <motion.div key="step3" initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -10 }}>
+              <div className="mb-3">
+                <label className="form-label small fw-semibold text-muted d-block">Eligible Courses / Streams</label>
+                <div className="row">
+                  {coursesList.map(c => (
+                    <div className="col-md-4 col-sm-6 mb-2" key={c}>
+                      <div className="form-check">
+                        <input 
+                          className="form-check-input" 
+                          type="checkbox" 
+                          id={`course-${c}`}
+                          checked={formData.eligibility.courses.includes(c)}
+                          onChange={(e) => handleCheckboxListChange('eligibility', 'courses', c, e.target.checked)}
+                        />
+                        <label className="form-check-label small" htmlFor={`course-${c}`}>{c}</label>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="mb-3">
+                <label className="form-label small fw-semibold text-muted d-block">Eligible Graduation Years</label>
+                <div className="d-flex gap-4">
+                  {yearsList.map(y => (
+                    <div className="form-check" key={y}>
+                      <input 
+                        className="form-check-input" 
+                        type="checkbox" 
+                        id={`year-${y}`}
+                        checked={formData.eligibility.years.includes(y)}
+                        onChange={(e) => handleCheckboxListChange('eligibility', 'years', y, e.target.checked)}
+                      />
+                      <label className="form-check-label small" htmlFor={`year-${y}`}>{y}</label>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="mb-3">
+                <label className="form-label small fw-semibold text-muted">Minimum Criteria (Optional)</label>
+                <input 
+                  type="text" 
+                  className="form-control" 
+                  value={formData.eligibility.minCriteria} 
+                  onChange={(e) => handleNestedChange('eligibility', 'minCriteria', e.target.value)}
+                  placeholder="e.g. CGPA >= 7.0, no active backlogs"
+                />
+              </div>
+
+              <div className="row">
+                <div className="col-md-6 mb-3">
+                  <label className="form-label small fw-semibold text-muted">Maximum Student Capacity</label>
+                  <input 
+                    type="number" 
+                    className="form-control" 
+                    value={formData.capacity.maxStudents} 
+                    onChange={(e) => handleNestedChange('capacity', 'maxStudents', parseInt(e.target.value) || 0)} 
+                  />
+                </div>
+                <div className="col-md-6 mb-3">
+                  <label className="form-label small fw-semibold text-muted">Maximum Company Capacity</label>
+                  <input 
+                    type="number" 
+                    className="form-control" 
+                    value={formData.capacity.maxCompanies} 
+                    onChange={(e) => handleNestedChange('capacity', 'maxCompanies', parseInt(e.target.value) || 0)} 
+                  />
+                </div>
+              </div>
+
+              <div className="d-flex justify-content-between mt-4">
+                <button type="button" className="btn btn-light" onClick={handleBack}><FiArrowLeft /> Back</button>
+                <button type="button" className="btn btn-primary d-flex align-items-center gap-2" onClick={handleNext}>Next <FiArrowRight /></button>
+              </div>
+            </motion.div>
+          )}
+
+          {step === 4 && (
+            <motion.div key="step4" initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -10 }}>
+              <div className="mb-3">
+                <label className="form-label small fw-semibold text-muted">Application Deadline for Companies *</label>
+                <input 
+                  type="date" 
+                  className="form-control" 
+                  value={formData.companySettings.deadline} 
+                  onChange={(e) => handleNestedChange('companySettings', 'deadline', e.target.value)}
+                  required 
+                />
+              </div>
+
+              <div className="row">
+                <div className="col-md-6 mb-3">
+                  <label className="form-label small fw-semibold text-muted">Participation Fee Amount (USD / INR)</label>
+                  <input 
+                    type="number" 
+                    className="form-control" 
+                    value={formData.companySettings.feeAmount} 
+                    onChange={(e) => handleNestedChange('companySettings', 'feeAmount', parseFloat(e.target.value) || 0)} 
+                  />
+                </div>
+                <div className="col-md-6 mb-3">
+                  <label className="form-label small fw-semibold text-muted">Payment Terms / Details</label>
+                  <input 
+                    type="text" 
+                    className="form-control" 
+                    value={formData.companySettings.paymentTerms} 
+                    onChange={(e) => handleNestedChange('companySettings', 'paymentTerms', e.target.value)}
+                    placeholder="e.g. Net 30, invoices will be sent"
+                  />
+                </div>
+              </div>
+
+              <div className="mb-3">
+                <label className="form-label small fw-semibold text-muted d-block font-weight-bold">What is offered to participating recruiters?</label>
+                <div className="row">
+                  {offeringsList.map(off => (
+                    <div className="col-md-6 mb-2" key={off}>
+                      <div className="form-check">
+                        <input 
+                          className="form-check-input" 
+                          type="checkbox" 
+                          id={`offer-${off}`}
+                          checked={formData.companySettings.offerings.includes(off)}
+                          onChange={(e) => handleCheckboxListChange('companySettings', 'offerings', off, e.target.checked)}
+                        />
+                        <label className="form-check-label small" htmlFor={`offer-${off}`}>{off}</label>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="d-flex justify-content-between mt-4">
+                <button type="button" className="btn btn-light" onClick={handleBack}><FiArrowLeft /> Back</button>
+                <button type="button" className="btn btn-primary d-flex align-items-center gap-2" onClick={handleNext}>Next <FiArrowRight /></button>
+              </div>
+            </motion.div>
+          )}
+
+          {step === 5 && (
+            <motion.div key="step5" initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -10 }}>
+              <h5 className="fw-bold mb-3 text-main">Event Preview & Submission</h5>
+
+              <div className="card bg-light border-0 p-4 mb-4">
+                <div className="row">
+                  <div className="col-md-8">
+                    <h5 className="fw-bold text-dark">{formData.title || 'Untitled JobFest'}</h5>
+                    <p className="text-muted small leading-relaxed">{formData.description}</p>
+                    
+                    <div className="d-flex flex-wrap gap-4 mt-3 text-dark small">
+                      <span className="d-flex align-items-center gap-2"><FiCalendar className="text-primary" /> {formData.startDate} to {formData.endDate}</span>
+                      <span className="d-flex align-items-center gap-2"><FiMapPin className="text-primary" /> {formData.venueName}, {formData.city}</span>
+                    </div>
+
+                    <div className="mt-4">
+                      <span className="fw-bold text-muted small d-block mb-1">Eligible Courses & Years</span>
+                      <span className="badge bg-secondary me-2">{formData.eligibility.courses.join(', ') || 'No course filter'}</span>
+                      <span className="badge bg-secondary">{formData.eligibility.years.join(', ') || 'No year filter'}</span>
+                    </div>
+                  </div>
+                  {formData.coverBannerUrl && (
+                    <div className="col-md-4 mt-3 mt-md-0">
+                      <img src={formData.coverBannerUrl} alt="Cover preview" className="img-fluid rounded border shadow-sm" style={{ maxHeight: '140px', objectFit: 'cover' }} />
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="d-flex justify-content-between align-items-center mt-5">
+                <button type="button" className="btn btn-light" onClick={handleBack}><FiArrowLeft /> Back</button>
+                
+                <div className="d-flex gap-2">
+                  <button type="button" className="btn btn-outline-secondary px-3 py-2 fw-semibold" onClick={() => handleSubmit('Draft')} disabled={loading}>
+                    Save Draft
+                  </button>
+                  <button type="button" className="btn btn-success d-flex align-items-center gap-2 px-4 py-2 fw-bold" onClick={() => handleSubmit('Pending Approval')} disabled={loading}>
+                    {loading ? 'Submitting...' : 'Submit for Admin Approval'} <FiCheck />
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </form>
+    </div>
+  );
+};
+
+export default CreateJobFestWizard;
