@@ -379,3 +379,385 @@ const MyJobFests = () => {
                                     <p className="small mb-2"><strong>Reason for participating:</strong> {app.reason}</p>
                                     
                                     <div className="mt-2">
+                                      <span className="text-muted small d-block"><strong>Proposed Roles Offered:</strong></span>
+                                      {app.rolesOffered?.map((r, i) => (
+                                        <span key={i} className="badge bg-light text-dark border me-1 small">
+                                          {r.title} ({r.package || 'N/A'}, {r.vacancies} openings)
+                                        </span>
+                                      ))}
+                                    </div>
+                                  </div>
+                                </div>
+
+                                <div className="d-flex flex-row flex-md-column justify-content-end gap-2 align-self-start">
+                                  {app.status === 'pending' ? (
+                                    <>
+                                      <button className="btn btn-sm btn-success d-flex align-items-center gap-1" onClick={() => handleApproveCompany(app._id)}>
+                                        <FiCheck /> Approve
+                                      </button>
+                                      <button className="btn btn-sm btn-outline-danger d-flex align-items-center gap-1" onClick={() => handleRejectCompany(app._id)}>
+                                        <FiX /> Decline
+                                      </button>
+                                    </>
+                                  ) : (
+                                    <span className={`badge ${app.status === 'approved' ? 'bg-success' : 'bg-danger'} px-3 py-2 small`}>
+                                      {app.status.toUpperCase()}
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </motion.div>
+                )}
+
+                {activeTab === 'companies' && (
+                  <motion.div key="companies" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                    <h5 className="fw-bold text-dark mb-4">Approved Participating Companies</h5>
+
+                    {approvedCompanies.length === 0 ? (
+                      <div className="text-center py-5 text-muted bg-light rounded-3">
+                        <FiAlertCircle size={40} className="mb-3" />
+                        <p className="mb-0">No approved companies yet.</p>
+                      </div>
+                    ) : (
+                      <div className="table-responsive">
+                        <table className="table align-middle">
+                          <thead className="table-light">
+                            <tr>
+                              <th>Company</th>
+                              <th>Industry</th>
+                              <th>Roles Offered</th>
+                              <th>Openings</th>
+                              <th>Queue Status</th>
+                              <th className="text-end">Actions</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {approvedCompanies.map(app => {
+                              const totalOpenings = app.rolesOffered?.reduce((sum, r) => sum + (r.vacancies || 0), 0) || 0;
+                              return (
+                                <tr key={app._id}>
+                                  <td>
+                                    <div className="d-flex align-items-center gap-2">
+                                      {app.company?.logoUrl && (
+                                        <img src={app.company.logoUrl} alt="Logo" style={{ width: '32px', height: '32px', objectFit: 'cover', borderRadius: '4px' }} />
+                                      )}
+                                      <span className="fw-semibold">{app.company?.companyName}</span>
+                                    </div>
+                                  </td>
+                                  <td>{app.company?.industry}</td>
+                                  <td>
+                                    {app.rolesOffered?.map(r => r.title).join(', ')}
+                                  </td>
+                                  <td>{totalOpenings}</td>
+                                  <td>
+                                    <span className={`badge rounded-pill ${app.queueStatus === 'In Progress' ? 'bg-success' : 'bg-secondary'}`}>
+                                      {app.queueStatus}
+                                    </span>
+                                  </td>
+                                  <td className="text-end">
+                                    <button className="btn btn-sm btn-outline-danger" onClick={() => handleRemoveCompany(app._id)}>
+                                      Remove
+                                    </button>
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </motion.div>
+                )}
+
+                {activeTab === 'students' && (
+                  <motion.div key="students" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                    <div className="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+                      <h5 className="fw-bold text-dark mb-0">Student Registry</h5>
+                      <div className="d-flex gap-2">
+                        <input 
+                          type="text" 
+                          className="form-control form-control-sm" 
+                          placeholder="Search student..." 
+                          value={studentSearch} 
+                          onChange={(e) => setStudentSearch(e.target.value)}
+                          style={{ maxWidth: '220px' }}
+                        />
+                        <button className="btn btn-sm btn-outline-primary d-flex align-items-center gap-2" onClick={exportStudentsToCSV}>
+                          <FiDownload /> Export CSV
+                        </button>
+                      </div>
+                    </div>
+
+                    {filteredStudents.length === 0 ? (
+                      <div className="text-center py-5 text-muted bg-light rounded-3">
+                        <FiAlertCircle size={40} className="mb-3" />
+                        <p className="mb-0">No registered students matched your filters.</p>
+                      </div>
+                    ) : (
+                      <div className="table-responsive">
+                        <table className="table align-middle">
+                          <thead className="table-light">
+                            <tr>
+                              <th>Name</th>
+                              <th>Email</th>
+                              <th>Course</th>
+                              <th>Year</th>
+                              <th>Resume Score</th>
+                              <th>Job Applications</th>
+                              <th>Registration Date</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {filteredStudents.map(reg => (
+                              <tr key={reg._id}>
+                                <td className="fw-semibold">{reg.student?.name}</td>
+                                <td>{reg.student?.email}</td>
+                                <td>{reg.profile?.courseName || 'N/A'}</td>
+                                <td>{reg.profile?.courseGrade || 'N/A'}</td>
+                                <td>
+                                  <span className="badge bg-light text-dark border">
+                                    {reg.profile?.resumeScore || 0}
+                                  </span>
+                                </td>
+                                <td>{reg.appliedCount || 0}</td>
+                                <td className="small text-muted">{new Date(reg.registrationDate).toLocaleDateString()}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </motion.div>
+                )}
+
+                {activeTab === 'queues' && (
+                  <motion.div key="queues" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                    <h5 className="fw-bold text-dark mb-4">Live Queue Dashboard</h5>
+                    
+                    {queues.length === 0 ? (
+                      <div className="text-center py-5 text-muted bg-light rounded-3">
+                        <FiAlertCircle size={40} className="mb-3" />
+                        <p className="mb-0">No interview rooms are currently active for this event.</p>
+                      </div>
+                    ) : (
+                      <div className="row g-3">
+                        {queues.map((q, idx) => (
+                          <div className="col-md-6 col-lg-4" key={idx}>
+                            <div className="card p-3 border shadow-sm h-100">
+                              <div className="d-flex align-items-center gap-2 mb-3">
+                                {q.logoUrl && (
+                                  <img src={q.logoUrl} alt="Logo" style={{ width: '28px', height: '28px', objectFit: 'cover', borderRadius: '4px' }} />
+                                )}
+                                <h6 className="fw-bold mb-0 flex-grow-1 text-truncate">{q.companyName}</h6>
+                                <span className={`badge rounded-pill bg-opacity-10 text-success bg-success`}>
+                                  {q.status}
+                                </span>
+                              </div>
+                              <p className="text-muted small mb-2"><strong>Role:</strong> {q.jobTitle}</p>
+                              <p className="text-muted small mb-2"><strong>Venue Room:</strong> {q.venue}</p>
+
+                              <div className="bg-light p-2 rounded mb-3 small">
+                                <strong>Current Candidate:</strong>
+                                <p className="mb-0 mt-1 fw-bold text-primary">
+                                  {q.currentCandidate ? `${q.currentCandidate.name} (Position #${q.currentCandidate.position})` : 'None / In transition'}
+                                </p>
+                              </div>
+
+                              <div className="d-flex justify-content-between small text-muted">
+                                <span>Waiting: <strong>{q.remainingCount}</strong></span>
+                                <span>Completed: <strong>{q.completedCount}</strong></span>
+                                <span>Est. Wait: <strong>{q.estimatedWaitTime}m</strong></span>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </motion.div>
+                )}
+
+                {activeTab === 'analytics' && (
+                  <motion.div key="analytics" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                    <h5 className="fw-bold text-dark mb-4">Event Yield Reports</h5>
+
+                    {analytics ? (
+                      <div className="row g-4">
+                        {/* 1. Registration Trend Line Chart */}
+                        <div className="col-md-8">
+                          <div className="card border p-3">
+                            <h6 className="fw-bold mb-3 small">Daily Registration Speed (Student Registry)</h6>
+                            <div style={{ width: '100%', height: 260 }}>
+                              <ResponsiveContainer>
+                                <LineChart data={analytics.registrationTrend}>
+                                  <CartesianGrid strokeDasharray="3 3" stroke={chartColors.grid} vertical={false} />
+                                  <XAxis dataKey="date" stroke={chartColors.text} tick={{ fontSize: 11, fill: chartColors.text }} />
+                                  <YAxis stroke={chartColors.text} tick={{ fontSize: 11, fill: chartColors.text }} />
+                                  <Tooltip contentStyle={{ backgroundColor: chartColors.elevated, border: `1px solid ${chartColors.grid}`, borderRadius: '10px', color: chartColors.textPrimary }} />
+                                  <Legend />
+                                  <Line type="monotone" dataKey="count" stroke={chartColors.accent} strokeWidth={2.5} activeDot={{ r: 6 }} />
+                                </LineChart>
+                              </ResponsiveContainer>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* 2. Industry Mix Pie Chart */}
+                        <div className="col-md-4">
+                          <div className="card border p-3">
+                            <h6 className="fw-bold mb-3 small">Recruiter Industry Mix</h6>
+                            <div style={{ width: '100%', height: 260 }}>
+                              <ResponsiveContainer>
+                                <PieChart>
+                                  <Pie
+                                    data={analytics.industryMix}
+                                    cx="50%"
+                                    cy="50%"
+                                    labelLine={false}
+                                    label={({ name, percent }) => `${name} (${(percent * 100).toFixed(0)}%)`}
+                                    outerRadius={75}
+                                    fill={chartColors.accent}
+                                    dataKey="value"
+                                  >
+                                    {analytics.industryMix.map((entry, index) => (
+                                      <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                                    ))}
+                                  </Pie>
+                                  <Tooltip contentStyle={{ backgroundColor: chartColors.elevated, border: `1px solid ${chartColors.grid}`, borderRadius: '10px', color: chartColors.textPrimary }} />
+                                </PieChart>
+                              </ResponsiveContainer>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* 3. Central ATS metrics */}
+                        <div className="col-12">
+                          <div className="card border p-4">
+                            <h6 className="fw-bold mb-4">Event Funnel Yield Stats</h6>
+                            <div className="row text-center">
+                              <div className="col-md-3 mb-3 mb-md-0 border-end">
+                                <h3 className="fw-bold text-primary">{analytics.recruitmentStats?.totalApps || 0}</h3>
+                                <span className="text-muted small">Total Applications submitted</span>
+                              </div>
+                              <div className="col-md-3 mb-3 mb-md-0 border-end">
+                                <h3 className="fw-bold text-success">{analytics.recruitmentStats?.selections || 0}</h3>
+                                <span className="text-muted small">Selections / Placed Offers</span>
+                              </div>
+                              <div className="col-md-3 mb-3 mb-md-0 border-end">
+                                <h3 className="fw-bold text-warning">{analytics.recruitmentStats?.scheduled || 0}</h3>
+                                <span className="text-muted small">Interviews Scheduled</span>
+                              </div>
+                              <div className="col-md-3">
+                                <h3 className="fw-bold text-danger">{analytics.recruitmentStats?.rejections || 0}</h3>
+                                <span className="text-muted small">Declined / Rejections</span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="text-center py-5 text-muted bg-light rounded">
+                        <p className="mb-0">Loading charts...</p>
+                      </div>
+                    )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          </div>
+        </div>
+      ) : (
+        /* 3. Standard JobFests Listing */
+        <div>
+          <div className="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center mb-4 gap-3">
+            <div>
+              <h2 className="fw-bold text-main mb-1">My JobFests</h2>
+              <p className="text-muted mb-0">Browse and manage all physical/hybrid recruitment drives organized by you.</p>
+            </div>
+            
+            <div className="d-flex gap-2">
+              <select className="form-select form-select-sm" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} style={{ width: '160px' }}>
+                <option value="All">All Statuses</option>
+                <option value="Draft">Draft</option>
+                <option value="Pending Approval">Pending Approval</option>
+                <option value="Live">Live</option>
+                <option value="Completed">Completed</option>
+                <option value="Cancelled">Cancelled</option>
+              </select>
+              
+              <button className="btn btn-primary d-flex align-items-center gap-2 py-2 px-3 fw-semibold" onClick={handleNewJobFestClick}>
+                <FiPlus /> New JobFest
+              </button>
+            </div>
+          </div>
+
+          {filteredJobFests.length === 0 ? (
+            <div className="text-center py-5 bg-white shadow-sm rounded-4 p-5">
+              <FiCalendar size={50} className="text-muted mb-3" />
+              <h5 className="fw-bold text-dark">No JobFests Found</h5>
+              <p className="text-muted max-width-500 mx-auto">Create your first JobFest to start listing recruiters and student placement drives on Hirovate.</p>
+              <button className="btn btn-primary mt-3" onClick={handleNewJobFestClick}>Create New JobFest</button>
+            </div>
+          ) : (
+            <div className="row g-4">
+              {filteredJobFests.map(jf => (
+                <div className="col-md-6 col-lg-4" key={jf._id}>
+                  <div className="card border-0 shadow-sm rounded-4 h-100 overflow-hidden hover-lift flex-column justify-content-between d-flex">
+                    {/* Banner */}
+                    <div style={{ height: '140px', backgroundColor: 'var(--hv-elevated)', position: 'relative' }}>
+                      {jf.coverBannerUrl ? (
+                        <img src={jf.coverBannerUrl} alt={jf.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                      ) : (
+                        <div className="d-flex align-items-center justify-content-center h-100 text-muted small fw-bold">
+                          Hirovate JobFest Event
+                        </div>
+                      )}
+                      <span className={`badge ${getStatusBadgeClass(jf.status)} px-3 py-2 small rounded-pill`} style={{ position: 'absolute', top: '12px', right: '12px', zIndex: 5 }}>
+                        {jf.status}
+                      </span>
+                    </div>
+
+                    {/* Content */}
+                    <div className="p-4 flex-grow-1">
+                      <h5 className="fw-bold text-dark mb-1 text-truncate" title={jf.title}>{jf.title}</h5>
+                      <span className="badge bg-light text-dark border small mb-3">{jf.category}</span>
+                      
+                      <div className="d-flex align-items-center gap-2 text-muted small mb-2">
+                        <FiCalendar size={14} />
+                        <span>{new Date(jf.startDate).toLocaleDateString()} to {new Date(jf.endDate).toLocaleDateString()}</span>
+                      </div>
+
+                      <div className="d-flex align-items-center gap-2 text-muted small mb-3">
+                        <FiMapPin size={14} />
+                        <span className="text-truncate">{jf.venueName}, {jf.city}</span>
+                      </div>
+
+                      {/* Stat summary pills */}
+                      <div className="d-flex gap-3 pt-3 border-top text-muted small">
+                        <span>Companies: <strong>{jf.companiesCount || 0}</strong></span>
+                        <span>Students: <strong>{jf.studentsCount || 0}</strong></span>
+                      </div>
+                    </div>
+
+                    {/* Footer */}
+                    <div className="p-4 pt-0">
+                      <button className="btn btn-outline-primary w-100 d-flex align-items-center justify-content-center gap-2" onClick={() => setSelectedJobFest(jf)}>
+                        Manage Event <FiChevronRight />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default MyJobFests;
