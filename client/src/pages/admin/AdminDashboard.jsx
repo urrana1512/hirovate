@@ -152,3 +152,158 @@ const AdminDashboard = () => {
       >
         <div className="col-sm-6 col-xl-3">
           <StatCard
+            title="Registered Students"
+            value={stats.totalStudents}
+            icon={<FiUsers size={18} />}
+            tone="accent"
+            subtitle={`${stats.totalApplications} total applications`}
+          />
+        </div>
+        <div className="col-sm-6 col-xl-3">
+          <StatCard
+            title="Recruiters & Companies"
+            value={stats.totalRecruiters}
+            icon={<FiBriefcase size={18} />}
+            tone="info"
+            subtitle={`${stats.totalCompanies} company profiles`}
+          />
+        </div>
+        <div className="col-sm-6 col-xl-3">
+          <StatCard
+            title="JobFests (Live / Total)"
+            value={`${liveJobFestsCount} / ${totalJobFestsCount}`}
+            icon={<FiCalendar size={18} />}
+            tone="secondary"
+            subtitle={`${pendingJobFestsCount} awaiting approval`}
+          />
+        </div>
+        <div className="col-sm-6 col-xl-3">
+          <StatCard
+            title="Vacancies & Slots"
+            value={stats.totalJobs}
+            icon={<FiCheckSquare size={18} />}
+            tone="warning"
+            subtitle={`${stats.totalSlots} interview slots`}
+          />
+        </div>
+      </motion.div>
+
+      {/* Chart + Priority Moderation Queue */}
+      <div className="row g-3 mb-4">
+        <div className="col-lg-8">
+          <ChartContainer
+            title="Platform Activity Funnel"
+            subtitle="Weekly administrative and placement event throughput"
+            height={280}
+          >
+            <ResponsiveContainer>
+              <AreaChart data={trendData} margin={{ top: 10, right: 16, left: -12, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="adminActiveGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor={chartColors.accent} stopOpacity={0.35} />
+                    <stop offset="95%" stopColor={chartColors.accent} stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={chartColors.grid} />
+                <XAxis dataKey="name" stroke={chartColors.text} tick={{ fontSize: 11, fill: chartColors.text }} />
+                <YAxis stroke={chartColors.text} tick={{ fontSize: 11, fill: chartColors.text }} />
+                <Tooltip contentStyle={tooltipStyle} />
+                <Area
+                  type="monotone"
+                  dataKey="active"
+                  stroke={chartColors.accent}
+                  strokeWidth={2}
+                  fillOpacity={1}
+                  fill="url(#adminActiveGrad)"
+                  name="Active Audits"
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </ChartContainer>
+        </div>
+
+        <div className="col-lg-4">
+          <div className="hv-card p-4 h-100 d-flex flex-column text-start">
+            <div className="d-flex justify-content-between align-items-center mb-3">
+              <h5 className="fw-bold mb-0 fs-widget">Recruiter Approvals</h5>
+              <Link to="/admin/recruiters" className="small">View all</Link>
+            </div>
+
+            <div className="d-flex flex-column gap-2.5 overflow-auto flex-grow-1" style={{ maxHeight: '280px' }}>
+              {stats.pendingRecruiters.length > 0 ? (
+                stats.pendingRecruiters.map((rec) => (
+                  <div key={rec._id} className="hv-card-elevated p-3 d-flex justify-content-between align-items-center gap-2">
+                    <div className="min-w-0">
+                      <div className="fw-semibold small text-truncate">{rec.name}</div>
+                      <div className="font-mono text-truncate" style={{ fontSize: '0.7rem', color: 'var(--hv-text-secondary)' }}>
+                        {rec.email}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-primary flex-shrink-0"
+                      onClick={() => handleApprove(rec._id)}
+                    >
+                      Approve
+                    </button>
+                  </div>
+                ))
+              ) : (
+                <div className="hv-card-elevated p-4 text-center my-auto small" style={{ color: 'var(--hv-text-secondary)' }}>
+                  No pending recruiter approvals.
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Recent Activity Log */}
+      <div className="hv-card p-4 text-start">
+        <div className="d-flex justify-content-between align-items-center mb-3">
+          <div>
+            <h5 className="fw-bold mb-0 fs-widget d-flex align-items-center gap-2">
+              <FiActivity size={16} style={{ color: 'var(--hv-accent)' }} /> Recent System Activity
+            </h5>
+          </div>
+          <Link to="/admin/logs" className="small fw-semibold d-inline-flex align-items-center gap-1">
+            Full Audit Log <FiArrowRight size={13} />
+          </Link>
+        </div>
+
+        {recentLogs.length === 0 ? (
+          <div className="hv-card-elevated p-4 text-center small" style={{ color: 'var(--hv-text-secondary)' }}>
+            No recent administrative logs recorded.
+          </div>
+        ) : (
+          <div className="table-responsive">
+            <table className="table table-hover align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>Action</th>
+                  <th>Details</th>
+                  <th>Actor</th>
+                  <th className="text-end">Timestamp</th>
+                </tr>
+              </thead>
+              <tbody>
+                {recentLogs.map((log) => (
+                  <tr key={log._id}>
+                    <td><span className="font-mono small fw-semibold">{log.action}</span></td>
+                    <td className="small" style={{ color: 'var(--hv-text-secondary)' }}>{log.details}</td>
+                    <td className="small">{log.user?.email || 'System'}</td>
+                    <td className="text-end font-mono small" style={{ color: 'var(--hv-text-secondary)' }}>
+                      {new Date(log.createdAt).toLocaleString()}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </PageTransition>
+  );
+};
+
+export default AdminDashboard;
