@@ -168,3 +168,174 @@ const OrganizerProfileSettings = () => {
                 <div className="col-md-6 mb-3">
                   <label className="form-label small fw-semibold text-muted">Registration / License Number</label>
                   <input type="text" className="form-control" value={registrationNumber} onChange={(e) => setRegistrationNumber(e.target.value)} />
+                </div>
+              </div>
+
+              <div className="mb-3">
+                <label className="form-label small fw-semibold text-muted">Description</label>
+                <textarea className="form-control" rows="3" value={description} onChange={(e) => setDescription(e.target.value)} required />
+              </div>
+
+              <h6 className="fw-bold text-dark mt-4 mb-3">Registered Address</h6>
+              <div className="mb-3">
+                <label className="form-label small fw-semibold text-muted">Street Address</label>
+                <input type="text" className="form-control" value={street} onChange={(e) => setStreet(e.target.value)} required />
+              </div>
+
+              <div className="row">
+                <div className="col-md-4 mb-3">
+                  <label className="form-label small fw-semibold text-muted">City</label>
+                  <input type="text" className="form-control" value={city} onChange={(e) => setCity(e.target.value)} required />
+                </div>
+                <div className="col-md-4 mb-3">
+                  <label className="form-label small fw-semibold text-muted">State</label>
+                  <input type="text" className="form-control" value={state} onChange={(e) => setState(e.target.value)} required />
+                </div>
+                <div className="col-md-4 mb-3">
+                  <label className="form-label small fw-semibold text-muted">Pincode</label>
+                  <input type="text" className="form-control" value={pincode} onChange={(e) => setPincode(e.target.value)} required />
+                </div>
+              </div>
+
+              <div className="d-flex justify-content-end mt-4">
+                <button type="submit" className="btn btn-primary d-flex align-items-center gap-2 py-2 px-4 fw-semibold" disabled={saving}>
+                  <FiSave /> {saving ? 'Saving...' : 'Save Settings'}
+                </button>
+              </div>
+            </form>
+          </div>
+
+          {/* Team management */}
+          <div className="card border-0 shadow-sm p-4">
+            <h5 className="fw-bold text-dark mb-2">Team Management</h5>
+            <p className="text-muted small mb-4">Invite administrators or coordinators under this Organizer account.</p>
+
+            <form onSubmit={handleInviteTeam} className="row g-2 mb-4 align-items-end">
+              <div className="col-md-4">
+                <label className="form-label small text-muted">Name</label>
+                <input 
+                  type="text" 
+                  className="form-control form-control-sm" 
+                  value={newMember.name} 
+                  onChange={(e) => setNewMember({ ...newMember, name: e.target.value })} 
+                  placeholder="Staff Name"
+                />
+              </div>
+              <div className="col-md-4">
+                <label className="form-label small text-muted">Email</label>
+                <input 
+                  type="email" 
+                  className="form-control form-control-sm" 
+                  value={newMember.email} 
+                  onChange={(e) => setNewMember({ ...newMember, email: e.target.value })} 
+                  placeholder="staff@org.com"
+                />
+              </div>
+              <div className="col-md-3">
+                <label className="form-label small text-muted">Role Permissions</label>
+                <select 
+                  className="form-select form-select-sm" 
+                  value={newMember.role} 
+                  onChange={(e) => setNewMember({ ...newMember, role: e.target.value })}
+                >
+                  <option value="Event Manager">Event Manager</option>
+                  <option value="Coordinator">Coordinator</option>
+                  <option value="Viewer">Viewer</option>
+                </select>
+              </div>
+              <div className="col-md-1">
+                <button type="submit" className="btn btn-sm btn-primary w-100 py-2 d-flex justify-content-center align-items-center">
+                  <FiPlus />
+                </button>
+              </div>
+            </form>
+
+            <div className="table-responsive">
+              <table className="table align-middle small">
+                <thead className="table-light">
+                  <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Sub-Permissions</th>
+                    <th className="text-end">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {teamMembers.map((member, idx) => (
+                    <tr key={idx}>
+                      <td className="fw-semibold">{member.name}</td>
+                      <td>{member.email}</td>
+                      <td>
+                        <span className="badge bg-light text-dark border">{member.role}</span>
+                      </td>
+                      <td className="text-end">
+                        <button className="btn btn-link text-danger p-0" onClick={() => handleRemoveTeam(idx)}>
+                          <FiTrash2 />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                  {teamMembers.length === 0 && (
+                    <tr>
+                      <td colSpan="4" className="text-center text-muted py-4">No team members invited yet.</td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        {/* Change password */}
+        <div className="col-lg-4">
+          <div className="card border-0 shadow-sm p-4">
+            <h5 className="fw-bold text-dark mb-4">Change Password</h5>
+            
+            <form onSubmit={handlePasswordSubmit}>
+              <div className="mb-3">
+                <label className="form-label small fw-semibold text-muted">Current Password</label>
+                <input 
+                  type="password" 
+                  className="form-control" 
+                  value={passwordForm.oldPassword} 
+                  onChange={(e) => setPasswordForm({ ...passwordForm, oldPassword: e.target.value })} 
+                  required 
+                />
+              </div>
+
+              <div className="mb-3">
+                <label className="form-label small fw-semibold text-muted">New Password</label>
+                <input 
+                  type="password" 
+                  className="form-control" 
+                  value={passwordForm.newPassword} 
+                  onChange={(e) => setPasswordForm({ ...passwordForm, newPassword: e.target.value })} 
+                  required 
+                  minLength="6"
+                />
+              </div>
+
+              <div className="mb-4">
+                <label className="form-label small fw-semibold text-muted">Confirm New Password</label>
+                <input 
+                  type="password" 
+                  className="form-control" 
+                  value={passwordForm.confirmPassword} 
+                  onChange={(e) => setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })} 
+                  required 
+                  minLength="6"
+                />
+              </div>
+
+              <button type="submit" className="btn btn-primary w-100 py-2 fw-semibold">
+                Change Password
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default OrganizerProfileSettings;
