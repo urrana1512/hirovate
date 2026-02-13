@@ -64,3 +64,69 @@ const RecruiterManagement = () => {
                   <th>Company Hub</th>
                   <th>Industry</th>
                   <th>Status</th>
+                  <th className="pe-4 text-end">Moderate</th>
+                </tr>
+              </thead>
+              <tbody>
+                {recruiters.map(rec => (
+                  <tr key={rec._id}>
+                    <td className="ps-4">
+                      <div className="d-flex align-items-center gap-3">
+                        {rec.profile?.logoUrl ? (
+                          <img 
+                            src={rec.profile.logoUrl} 
+                            alt="Logo" 
+                            className="rounded-circle border" 
+                            style={{ width: 40, height: 40, objectFit: 'cover' }}
+                          />
+                        ) : (
+                          <div className="rounded-circle bg-primary-light text-primary d-flex align-items-center justify-content-center fw-bold" style={{ width: 40, height: 40 }}>
+                            {rec.name?.charAt(0)}
+                          </div>
+                        )}
+                        <div>
+                          <h6 className="fw-bold mb-0 text-dark">{rec.name}</h6>
+                          <span className="text-muted small">{rec.email}</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td><strong>{rec.profile?.companyName || 'N/A'}</strong></td>
+                    <td><span className="text-muted small">{rec.profile?.industry || 'N/A'}</span></td>
+                    <td>
+                      <span className="badge bg-primary-light text-primary px-3 py-2 rounded-pill text-capitalize">{rec.status}</span>
+                    </td>
+                    <td className="pe-4 text-end">
+                      <div className="d-flex justify-content-end gap-2">
+                        {rec.status !== 'approved' && (
+                          <button className="btn btn-sm btn-outline-success d-flex align-items-center gap-1" onClick={() => handleUpdateStatus(rec._id, 'approved')}>
+                            <FiCheckCircle /> Authorize
+                          </button>
+                        )}
+                        {rec.status !== 'blocked' ? (
+                          <button className="btn btn-sm btn-outline-danger d-flex align-items-center gap-1" onClick={() => handleUpdateStatus(rec._id, 'blocked')}>
+                            <FiSlash /> Block
+                          </button>
+                        ) : (
+                          <button className="btn btn-sm btn-outline-success d-flex align-items-center gap-1" onClick={() => handleUpdateStatus(rec._id, 'approved')}>
+                            Unblock
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="text-center py-5">
+            <FiUsers className="text-muted display-4 mb-3" />
+            <h5 className="fw-bold text-dark">No Corporate Recruiters</h5>
+          </div>
+        )}
+      </div>
+    </PageTransition>
+  );
+};
+
+export default RecruiterManagement;
