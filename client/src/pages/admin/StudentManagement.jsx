@@ -108,3 +108,113 @@ const StudentManagement = () => {
                         <div>
                           <h6 className="fw-bold mb-0 text-dark">{st.name}</h6>
                           <span className="text-muted small">{st.email}</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td><strong>{st.profile?.cgpa || 'N/A'}</strong></td>
+                    <td><span className="text-muted small">{st.profile?.contactNumber || st.phone || 'N/A'}</span></td>
+                    <td><span className="fw-semibold text-primary">{st.profile?.courseName || 'Python Full Stack'}</span></td>
+                    <td>
+                      <span className="badge bg-success-light text-success fw-bold">
+                        {st.profile?.courseGrade || 'A+'}
+                      </span>
+                    </td>
+                    <td>
+                      <span className="badge bg-primary-light text-primary px-3 py-2 rounded-pill text-capitalize">{st.status}</span>
+                    </td>
+                    <td className="pe-4 text-end">
+                      <div className="d-flex justify-content-end gap-2">
+                        <button 
+                          className="btn btn-sm btn-outline-primary d-flex align-items-center gap-1"
+                          onClick={() => {
+                            setSelectedStudent(st);
+                            setCourseName(st.profile?.courseName || '');
+                            setCourseGrade(st.profile?.courseGrade || 'A+');
+                            setShowModal(true);
+                          }}
+                        >
+                          <FiAward /> Assign Hirovate
+                        </button>
+                        {st.status !== 'approved' && (
+                          <button className="btn btn-sm btn-outline-success d-flex align-items-center gap-1" onClick={() => handleUpdateStatus(st._id, 'approved')}>
+                            <FiCheckCircle /> Verify
+                          </button>
+                        )}
+                        {st.status !== 'blocked' ? (
+                          <button className="btn btn-sm btn-outline-danger d-flex align-items-center gap-1" onClick={() => handleUpdateStatus(st._id, 'blocked')}>
+                            <FiSlash /> Block
+                          </button>
+                        ) : (
+                          <button className="btn btn-sm btn-outline-success d-flex align-items-center gap-1" onClick={() => handleUpdateStatus(st._id, 'approved')}>
+                            Unblock
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="text-center py-5">
+            <FiUsers className="text-muted display-4 mb-3" />
+            <h5 className="fw-bold text-dark">No Registered Students</h5>
+          </div>
+        )}
+      </div>
+
+      {/* Admin Assign Credentials Modal */}
+      {showModal && selectedStudent && (
+        <div className="modal show d-block" style={{ backgroundColor: 'var(--hv-backdrop)', zIndex: 1080 }}>
+          <div className="modal-dialog modal-dialog-centered">
+            <div className="modal-content border-0 shadow-lg">
+              <div className="modal-header py-3">
+                <h5 className="modal-title fw-bold">Assign Hirovate Placements Credentials</h5>
+                <button type="button" className="btn-close" onClick={() => setShowModal(false)} aria-label="Close"></button>
+              </div>
+              <form onSubmit={handleSaveCredentials}>
+                <div className="modal-body p-4">
+                  <p className="text-muted small">Update verified placement program course name and performance grades for <strong>{selectedStudent.name}</strong>.</p>
+                  
+                  <div className="mb-3">
+                    <label className="form-label fw-semibold">Hirovate Course Name</label>
+                    <input 
+                      type="text" 
+                      className="form-control" 
+                      value={courseName} 
+                      onChange={(e) => setCourseName(e.target.value)} 
+                      placeholder="e.g. Python Full Stack Development" 
+                      required 
+                    />
+                  </div>
+
+                  <div className="mb-3">
+                    <label className="form-label fw-semibold">Hirovate Placement Grade</label>
+                    <select 
+                      className="form-select" 
+                      value={courseGrade} 
+                      onChange={(e) => setCourseGrade(e.target.value)}
+                    >
+                      <option value="O">O (Outstanding)</option>
+                      <option value="A+">A+ (Excellent)</option>
+                      <option value="A">A (Very Good)</option>
+                      <option value="B+">B+ (Good)</option>
+                      <option value="B">B (Pass)</option>
+                    </select>
+                  </div>
+                </div>
+                <div className="modal-footer py-3">
+                  <button type="button" className="btn btn-outline-secondary px-4" onClick={() => setShowModal(false)}>Cancel</button>
+                  <button type="submit" className="btn btn-primary px-4">Save Credentials</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      )}
+    </PageTransition>
+  );
+};
+
+export default StudentManagement;
