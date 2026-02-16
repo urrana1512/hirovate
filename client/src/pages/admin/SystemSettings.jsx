@@ -71,3 +71,77 @@ const SystemSettings = () => {
             <h5 className="fw-bold mb-4 text-dark"><FiServer className="text-primary me-2"/> Active Hirovate Setup</h5>
             
             <div className="row g-3 mb-4">
+              <div className="col-md-6">
+                <label className="form-label small">Event Branding Name</label>
+                <input 
+                  type="text" 
+                  className="form-control" 
+                  value={eventName}
+                  onChange={(e) => setEventName(e.target.value)}
+                  placeholder="e.g. Hirovate 2027"
+                  required
+                />
+              </div>
+
+              <div className="col-md-6">
+                <label className="form-label small">Organizer Title</label>
+                <input 
+                  type="text" 
+                  className="form-control" 
+                  value={organizer}
+                  onChange={(e) => setOrganizer(e.target.value)}
+                  placeholder="e.g. Hirovate"
+                  required
+                />
+              </div>
+
+              <div className="col-md-6">
+                <label className="form-label small"><FiCalendar className="me-1 text-primary"/> Event Start Date</label>
+                <input 
+                  type="date" 
+                  className="form-control" 
+                  value={startDate}
+                  onChange={(e) => setStartDate(e.target.value)}
+                  required
+                />
+              </div>
+
+              <div className="col-md-6">
+                <label className="form-label small"><FiCalendar className="me-1 text-primary"/> Event End Date</label>
+                <input 
+                  type="date" 
+                  className="form-control" 
+                  value={endDate}
+                  onChange={(e) => setEndDate(e.target.value)}
+                  required
+                />
+              </div>
+            </div>
+
+            <button type="submit" className="btn btn-primary px-4 py-3 fw-bold d-flex align-items-center gap-2">
+              <FiCheckSquare /> Save Configurations
+            </button>
+          </form>
+        </div>
+
+        <div className="col-lg-4">
+          <div className="premium-card p-4 h-100 bg-white">
+            <h5 className="fw-bold mb-3 text-dark">Active Config Status</h5>
+            <p className="text-muted small">The dates and organizer configurations saved here will instantly customize the date selection restrictions for all student bookings and recruiter slot planners globally.</p>
+            <hr />
+            <div className="mb-3">
+              <span className="text-muted small d-block">Organized By</span>
+              <strong>{organizer}</strong>
+            </div>
+            <div className="mb-3">
+              <span className="text-muted small d-block">Configured Duration</span>
+              <strong>{new Date(startDate).toLocaleDateString()} — {new Date(endDate).toLocaleDateString()}</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </PageTransition>
+  );
+};
+
+export default SystemSettings;
