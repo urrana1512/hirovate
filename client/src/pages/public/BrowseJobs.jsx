@@ -76,3 +76,82 @@ const BrowseJobs = () => {
                 <option value="on-site">On-site</option>
                 <option value="remote">Remote</option>
                 <option value="hybrid">Hybrid</option>
+              </select>
+            </div>
+
+            {/* Role Select */}
+            <div className="col-sm-3 col-md-4">
+              <select className="form-select rounded-3" value={roleFilter} onChange={(e) => setRoleFilter(e.target.value)}>
+                <option value="All">All Job Types</option>
+                <option value="Full-time">Full-time</option>
+                <option value="Internship">Internship</option>
+                <option value="Part-time">Part-time</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Grid listing */}
+      <section className="py-5 bg-white">
+        <div className="container py-3">
+          {loading ? (
+            <div className="text-center py-5">
+              <div className="spinner-border text-primary" />
+            </div>
+          ) : filteredJobs.length === 0 ? (
+            <div className="text-center py-5">
+              <FiBriefcase size={50} className="text-muted mb-3" />
+              <h5 className="fw-bold">No Jobs Match Filters</h5>
+              <p className="text-muted small">Try tweaking your search term or selecting another location.</p>
+            </div>
+          ) : (
+            <div className="row g-4">
+              {filteredJobs.map(job => (
+                <div className="col-md-6 col-lg-4" key={job._id}>
+                  <JobCard job={job} />
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+    </div>
+  );
+};
+
+// Fallback Mock Data
+const MOCK_JOBS = [
+  {
+    _id: 'mock-job-1',
+    title: 'Software Engineer Graduate',
+    company: { companyName: 'Syndell Technologies' },
+    workMode: 'hybrid',
+    role: 'Full-time',
+    location: 'Bangalore',
+    salaryPackage: '12 - 14 LPA',
+    createdAt: '2026-07-24'
+  },
+  {
+    _id: 'mock-job-2',
+    title: 'Associate Product Manager',
+    company: { companyName: 'Hike Digital' },
+    workMode: 'remote',
+    role: 'Full-time',
+    location: 'New Delhi',
+    salaryPackage: '10 - 12 LPA',
+    createdAt: '2026-07-25'
+  },
+  {
+    _id: 'mock-job-3',
+    title: 'UI/UX Design Intern',
+    company: { companyName: 'DesignLabs' },
+    workMode: 'on-site',
+    role: 'Internship',
+    location: 'Pune',
+    salaryPackage: '30,000 / month',
+    createdAt: '2026-07-23'
+  }
+];
+
+export default BrowseJobs;
