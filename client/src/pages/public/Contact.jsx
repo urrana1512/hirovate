@@ -84,3 +84,90 @@ const Contact = () => {
             <div className="col-lg-7">
               <div className="hv-card p-4 p-md-5 h-100 rounded-4">
                 <form onSubmit={handleSubmit}>
+                  <div className="row g-3 text-start">
+                    <div className="col-md-6">
+                      <label className="form-label text-muted small fw-semibold">Your Full Name</label>
+                      <input 
+                        type="text" 
+                        name="name"
+                        className="form-control bg-white border rounded-3" 
+                        placeholder="John Doe" 
+                        value={formData.name}
+                        onChange={handleChange}
+                      />
+                    </div>
+                    <div className="col-md-6">
+                      <label className="form-label text-muted small fw-semibold">Work / Student Email</label>
+                      <input 
+                        type="email" 
+                        name="email"
+                        className="form-control bg-white border rounded-3" 
+                        placeholder="john@example.com" 
+                        value={formData.email}
+                        onChange={handleChange}
+                      />
+                    </div>
+                    <div className="col-md-6">
+                      <label className="form-label text-muted small fw-semibold">Phone Number</label>
+                      <input 
+                        type="text" 
+                        name="phone"
+                        className="form-control bg-white border rounded-3" 
+                        placeholder="+91 98765 43210" 
+                        value={formData.phone}
+                        onChange={handleChange}
+                      />
+                    </div>
+                    <div className="col-md-6">
+                      <label className="form-label text-muted small fw-semibold">I am a...</label>
+                      <select 
+                        name="role"
+                        className="form-select bg-white border rounded-3"
+                        value={formData.role}
+                        onChange={handleChange}
+                      >
+                        <option value="Student">Student / Candidate</option>
+                        <option value="Organization">College Placement Cell</option>
+                        <option value="Company">Hiring Recruiter</option>
+                        <option value="Other">Other Partner</option>
+                      </select>
+                    </div>
+                    <div className="col-12">
+                      <label className="form-label text-muted small fw-semibold">Subject</label>
+                      <input 
+                        type="text" 
+                        name="subject"
+                        className="form-control bg-white border rounded-3" 
+                        placeholder="How can our success desk assist you?" 
+                        value={formData.subject}
+                        onChange={handleChange}
+                      />
+                    </div>
+                    <div className="col-12">
+                      <label className="form-label text-muted small fw-semibold">Detailed Message</label>
+                      <textarea 
+                        name="message"
+                        className="form-control bg-white border rounded-3" 
+                        rows="5" 
+                        placeholder="Write your questions or event proposals here..."
+                        value={formData.message}
+                        onChange={handleChange}
+                      ></textarea>
+                    </div>
+                    <div className="col-12 mt-4">
+                      <button type="submit" className="btn btn-public-primary px-5 py-2.5">
+                        Submit Inquiry Message
+                      </button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+};
+
+export default Contact;
