@@ -157,3 +157,162 @@ const Home = () => {
                 link: '/for-students',
                 cta: 'For Students →',
                 tone: 'var(--hv-info)',
+                bg: 'var(--hv-info-soft)'
+              }
+            ].map((pillar) => (
+              <div className="col-md-4" key={pillar.title}>
+                <div className="hv-card p-4 h-100 d-flex flex-column text-start">
+                  <div className="hv-icon-box mb-3" style={{ backgroundColor: pillar.bg, color: pillar.tone }}>
+                    {pillar.icon}
+                  </div>
+                  <h5 className="fw-bold mb-2">{pillar.title}</h5>
+                  <p className="small mb-4 leading-relaxed" style={{ color: 'var(--hv-text-secondary)' }}>
+                    {pillar.desc}
+                  </p>
+                  <Link to={pillar.link} className="fw-semibold small mt-auto">
+                    {pillar.cta}
+                  </Link>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 4. Feature Grid */}
+      <section className="py-5 border-top border-bottom" style={{ backgroundColor: 'var(--hv-sidebar)' }}>
+        <div className="container py-4">
+          <div className="text-center mb-5">
+            <h2 className="fw-bold">Enterprise-Grade Placement Tools</h2>
+            <p className="small mx-auto max-width-600" style={{ color: 'var(--hv-text-secondary)' }}>
+              Purpose-built capabilities to eliminate bottlenecks and deliver measurable hiring speed.
+            </p>
+          </div>
+
+          <div className="row g-4">
+            {features.map((feat, idx) => (
+              <div className="col-md-6 col-lg-4" key={idx}>
+                <FeatureCard
+                  tag={feat.tag}
+                  title={feat.title}
+                  description={feat.description}
+                  visualType={feat.visual}
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 5. Upcoming JobFests Preview */}
+      {liveEvents.length > 0 && (
+        <section className="py-5" style={{ backgroundColor: 'var(--hv-bg)' }}>
+          <div className="container py-4">
+            <div className="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-2 text-start">
+              <div>
+                <h2 className="fw-bold mb-1">Upcoming Live JobFests</h2>
+                <p className="small mb-0" style={{ color: 'var(--hv-text-secondary)' }}>
+                  Join active multi-company placement drives hosted across institutions.
+                </p>
+              </div>
+              <Link to="/events" className="fw-semibold small d-flex align-items-center gap-1">
+                View All Events <FiArrowRight size={14} />
+              </Link>
+            </div>
+
+            <div className="row g-4">
+              {liveEvents.map((event) => (
+                <div className="col-md-6 col-lg-4" key={event._id}>
+                  <EventCard event={event} />
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 6. Latest Jobs Preview */}
+      {jobs.length > 0 && (
+        <section className="py-5 border-top" style={{ backgroundColor: 'var(--hv-sidebar)' }}>
+          <div className="container py-4">
+            <div className="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-2 text-start">
+              <div>
+                <h2 className="fw-bold mb-1">Latest Open Opportunities</h2>
+                <p className="small mb-0" style={{ color: 'var(--hv-text-secondary)' }}>
+                  Apply directly to verified company roles across Hirovate.
+                </p>
+              </div>
+              <Link to="/jobs" className="fw-semibold small d-flex align-items-center gap-1">
+                View All Jobs <FiArrowRight size={14} />
+              </Link>
+            </div>
+
+            <div className="row g-4">
+              {jobs.map((job) => (
+                <div className="col-md-6 col-lg-4" key={job._id}>
+                  <JobCard job={job} />
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 7. Marquee */}
+      <LogoMarquee />
+
+      {/* 8. Testimonials */}
+      <section className="py-5" style={{ backgroundColor: 'var(--hv-bg)' }}>
+        <div className="container py-4">
+          <div className="text-center mb-5">
+            <h2 className="fw-bold">Trusted by Placement Teams</h2>
+            <p className="small mx-auto max-width-600" style={{ color: 'var(--hv-text-secondary)' }}>
+              How organizers, recruiters, and graduates run faster placement drives on Hirovate.
+            </p>
+          </div>
+          <div className="max-width-900 mx-auto">
+            <TestimonialCarousel testimonials={MOCK_TESTIMONIALS} />
+          </div>
+        </div>
+      </section>
+
+      {/* 9. CTA */}
+      <CTABanner />
+    </div>
+  );
+};
+
+const MOCK_TESTIMONIALS = [
+  {
+    quote:
+      'Hirovate transformed our placement operations. We coordinated 45 employers and 1,200 students in one venue, completing over 600 screening interviews in 48 hours using the Live Queue board.',
+    name: 'Dr. Aradhana Sen',
+    role: 'Placement Dean',
+    organization: 'IIT Bombay Placement Cell',
+    statValue: '68%',
+    statLabel: 'Faster Throughput',
+    statDescription: 'Reduction in manual interview scheduling bottlenecks.'
+  },
+  {
+    quote:
+      'Participating in campus JobFests through Hirovate was seamless. We pre-screened candidates, verified attendance with QR passes, and managed rooms right from our recruiter console.',
+    name: 'Rajesh Mathur',
+    role: 'Hiring Lead',
+    organization: 'Cognizant India',
+    statValue: '2.4 Days',
+    statLabel: 'Time-to-Hire',
+    statDescription: 'Engineering shortlists finalized in under 3 days.'
+  },
+  {
+    quote:
+      'I monitored my live queue position from my phone, received my voice turn alert when I was next, and walked straight into the interview room without waiting in line for hours.',
+    name: 'Anjali Mehta',
+    role: 'B.Tech Graduate',
+    organization: 'Placed Candidate',
+    statValue: '100%',
+    statLabel: 'Queue Clarity',
+    statDescription: 'Zero blind waiting across multi-company drive rounds.'
+  }
+];
+
+export default Home;
