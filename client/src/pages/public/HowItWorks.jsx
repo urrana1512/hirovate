@@ -75,3 +75,81 @@ const HowItWorks = () => {
               exit={{ opacity: 0, y: -15 }}
               transition={{ duration: 0.3 }}
               className="row g-4 justify-content-center"
+            >
+              {steps[activeTab].map((step, idx) => (
+                <div className="col-md-6 col-lg-3" key={idx}>
+                  <div className="card border-0 shadow-sm p-4 h-100 bg-public-beige hover-lift-public">
+                    <div className="text-public-accent display-5 fw-bold mb-3">{step.num}</div>
+                    <h5 className="fw-bold text-public-primary mb-2">{step.title}</h5>
+                    <p className="text-muted small mb-0 leading-relaxed">{step.desc}</p>
+                  </div>
+                </div>
+              ))}
+            </motion.div>
+          </AnimatePresence>
+        </div>
+      </section>
+
+      {/* Real-time system section */}
+      <section className="py-5 bg-public-beige border-top border-bottom">
+        <div className="container py-4">
+          <div className="row align-items-center g-5">
+            <div className="col-lg-6">
+              <span className="badge badge-public-sage mb-3 px-3 py-1.5 rounded-pill fw-bold text-uppercase" style={{ fontSize: '0.7rem' }}>
+                AI Queue Scheduling
+              </span>
+              <h2 className="fw-bold text-public-primary mb-3">Live Interview Queue Management</h2>
+              <p className="text-muted leading-relaxed mb-4">
+                Traditional job drives face long candidate lines and massive delays. Hirovate resolves this by moving the entire queue system online. Students scan their digital pass at check-in counters and join a live digital queue.
+              </p>
+              
+              <div className="d-flex flex-column gap-3">
+                <div className="d-flex align-items-start gap-3">
+                  <FiCheckCircle className="text-success mt-1 flex-shrink-0" size={18} />
+                  <div>
+                    <h6 className="fw-bold mb-0 text-dark">Contactless Check-In</h6>
+                    <p className="text-muted small mb-0">Students scan physical or mobile badges at desk counters.</p>
+                  </div>
+                </div>
+                <div className="d-flex align-items-start gap-3">
+                  <FiCheckCircle className="text-success mt-1 flex-shrink-0" size={18} />
+                  <div>
+                    <h6 className="fw-bold mb-0 text-dark">Live Queue Estimator</h6>
+                    <p className="text-muted small mb-0">AI estimates wait times and sends alert broadcasts when the slot is near.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="col-lg-6 text-center">
+              {/* Mock System Preview */}
+              <div className="premium-card p-4 bg-white shadow border text-start mx-auto" style={{ maxWidth: '480px' }}>
+                <h6 className="fw-bold text-public-primary border-bottom pb-2 mb-3">Interview Queue Board</h6>
+                
+                <div className="d-flex flex-column gap-2.5">
+                  <div className="p-2.5 bg-success bg-opacity-10 border border-success rounded d-flex justify-content-between text-success small fw-semibold">
+                    <span>Interview Room 1</span>
+                    <span>Ankit Roy (SWE) — Live</span>
+                  </div>
+                  <div className="p-2.5 bg-light border rounded d-flex justify-content-between text-dark small">
+                    <span>Queue Pos 1</span>
+                    <span>Priya Das (Data Eng) — Waiting</span>
+                  </div>
+                  <div className="p-2.5 bg-light border rounded d-flex justify-content-between text-dark small">
+                    <span>Queue Pos 2</span>
+                    <span>Sumit Sen (SWE) — Waiting</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* CTA */}
+      <CTABanner />
+    </div>
+  );
+};
+
+export default HowItWorks;
