@@ -82,3 +82,87 @@ const JobDetail = () => {
                   <div className="d-flex align-items-center gap-2 text-muted small">
                     <FiCheck className="text-success" />
                     <span>Familiarity with Modern Web Frameworks (like React, Node.js, Python).</span>
+                  </div>
+                  <div className="d-flex align-items-center gap-2 text-muted small">
+                    <FiCheck className="text-success" />
+                    <span>Strong understanding of data structures, databases, and algorithms.</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Skills row */}
+              <div className="mb-5">
+                <h5 className="fw-bold text-public-primary mb-3">Preferred Technical Skills</h5>
+                <div className="d-flex flex-wrap gap-2">
+                  {(job.skillsRequired || ['React', 'Node.js', 'Express', 'MongoDB']).map((s, idx) => (
+                    <span className="badge badge-public-sage px-3 py-2 rounded-pill small" key={idx}>{s}</span>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* CTA Sidebar Panel */}
+            <div className="col-lg-4">
+              <div className="hv-card p-4 rounded-4 position-sticky" style={{ top: '100px' }}>
+                <h5 className="fw-bold text-public-primary mb-3">Apply to Position</h5>
+                <p className="text-muted small leading-relaxed mb-4">
+                  Please log in or register your student account to apply for this vacancy directly on Hirovate.
+                </p>
+
+                <Link to="/login" className="btn btn-public-primary w-100 py-2.5 mb-3">
+                  Apply Now
+                </Link>
+
+                <div className="border-top pt-4 mt-4 text-start">
+                  <h6 className="fw-bold text-public-primary small mb-3">Job Details Summary</h6>
+                  <p className="text-muted small mb-2">📍 Location: <strong>{job.location} ({job.workMode || 'on-site'})</strong></p>
+                  <p className="text-muted small mb-2">💼 Package: <strong>{job.salaryPackage || 'Not disclosed'}</strong></p>
+                  <p className="text-muted small mb-0">🎓 Criteria: <strong>{job.eligibilityCriteria || 'No cut-off'}</strong></p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+};
+
+// Fallback Mock Data
+const MOCK_JOBS = [
+  {
+    _id: 'mock-job-1',
+    title: 'Software Engineer Graduate',
+    company: { companyName: 'Syndell Technologies' },
+    workMode: 'hybrid',
+    role: 'Full-time',
+    location: 'Bangalore',
+    salaryPackage: '12 - 14 LPA',
+    eligibilityCriteria: 'CGPA >= 7.0',
+    skillsRequired: ['React', 'Node.js', 'SQL']
+  },
+  {
+    _id: 'mock-job-2',
+    title: 'Associate Product Manager',
+    company: { companyName: 'Hike Digital' },
+    workMode: 'remote',
+    role: 'Full-time',
+    location: 'New Delhi',
+    salaryPackage: '10 - 12 LPA',
+    eligibilityCriteria: 'CGPA >= 6.5',
+    skillsRequired: ['Product Analytics', 'Roadmapping']
+  },
+  {
+    _id: 'mock-job-3',
+    title: 'UI/UX Design Intern',
+    company: { companyName: 'DesignLabs' },
+    workMode: 'on-site',
+    role: 'Internship',
+    location: 'Pune',
+    salaryPackage: '30,000 / month',
+    eligibilityCriteria: 'No cutoff criteria',
+    skillsRequired: ['Figma', 'Prototyping']
+  }
+];
+
+export default JobDetail;
