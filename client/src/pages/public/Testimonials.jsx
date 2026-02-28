@@ -65,3 +65,70 @@ const Testimonials = () => {
         <div className="container py-5 text-center mt-4">
           <span className="badge badge-public-sage mb-3 px-3 py-2 rounded-pill fw-bold text-uppercase tracking-wider" style={{ fontSize: '0.75rem' }}>
             Success Stories
+          </span>
+          <h1 className="fw-bold display-4 text-public-secondary mb-3">Loved by Placement Ecosystems</h1>
+          <p className="text-white-50 leading-relaxed max-width-600 mx-auto">
+            See how students, organizers, and recruiters share their placement success stories on Hirovate.
+          </p>
+        </div>
+      </section>
+
+      {/* Filter Tabs */}
+      <section className="py-5 bg-white">
+        <div className="container">
+          <div className="d-flex justify-content-center gap-2 mb-5">
+            {['All', 'Organizations', 'Companies', 'Students'].map(cat => (
+              <button
+                key={cat}
+                onClick={() => setActiveFilter(cat)}
+                className={`btn btn-sm px-4 py-2 rounded-pill fw-bold border-0 ${activeFilter === cat ? 'badge-public-accent' : 'bg-light text-dark'}`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+
+          {/* Testimonials Grid */}
+          <AnimatePresence mode="wait">
+            <motion.div 
+              key={activeFilter}
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -15 }}
+              transition={{ duration: 0.3 }}
+              className="row g-4"
+            >
+              {filtered.map((t, idx) => (
+                <div className="col-md-6 col-lg-4" key={idx}>
+                  <div className="hv-card p-4 h-100 d-flex flex-column justify-content-between">
+                    <div>
+                      <span className="badge badge-public-sage mb-3 px-2.5 py-1.5 rounded-pill text-uppercase" style={{ fontSize: '0.65rem', fontWeight: 600 }}>
+                        {t.category}
+                      </span>
+                      <p className="text-muted small leading-relaxed mb-4">“{t.quote}”</p>
+                    </div>
+
+                    <div className="d-flex align-items-center gap-3 pt-3 border-top mt-auto">
+                      <div className="bg-light border rounded-circle d-flex align-items-center justify-content-center fw-bold text-public-accent" style={{ width: '40px', height: '40px', fontSize: '1rem', flexShrink: 0 }}>
+                        {t.name.split(' ').map(n => n.charAt(0)).join('')}
+                      </div>
+                      <div>
+                        <h6 className="fw-bold mb-0 text-dark small">{t.name}</h6>
+                        <span className="text-muted small" style={{ fontSize: '0.75rem' }}>{t.role} · {t.organization}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </motion.div>
+          </AnimatePresence>
+        </div>
+      </section>
+
+      {/* CTA */}
+      <CTABanner />
+    </div>
+  );
+};
+
+export default Testimonials;
