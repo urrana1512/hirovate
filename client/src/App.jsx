@@ -100,3 +100,106 @@ function App() {
             <Route path="contact" element={<Contact />} />
             <Route path="faqs" element={<FAQs />} />
             <Route path="how-it-works" element={<HowItWorks />} />
+            <Route path="events" element={<BrowseEvents />} />
+            <Route path="events/:id" element={<EventDetail />} />
+            <Route path="jobs" element={<BrowseJobs />} />
+            <Route path="jobs/:id" element={<JobDetail />} />
+            <Route path="for-organizations" element={<ForOrganizations />} />
+            <Route path="for-companies" element={<ForCompanies />} />
+            <Route path="for-students" element={<ForStudents />} />
+            <Route path="pricing" element={<Pricing />} />
+            <Route path="testimonials" element={<Testimonials />} />
+            <Route path="login" element={<GuestGuard><Login /></GuestGuard>} />
+            <Route path="register" element={<GuestGuard><Register /></GuestGuard>} />
+            <Route path="verify-otp" element={<GuestGuard><VerifyOTP /></GuestGuard>} />
+            <Route path="forgot-password" element={<GuestGuard><ForgotPassword /></GuestGuard>} />
+            <Route path="reset-password" element={<GuestGuard><ResetPassword /></GuestGuard>} />
+          </Route>
+          
+          {/* Student Routes wrapped in MainLayout */}
+          <Route path="/student" element={<AuthGuard allowedRoles={['student']}><MainLayout /></AuthGuard>}>
+            <Route path="dashboard" element={<StudentDashboard />} />
+            <Route path="profile" element={<StudentProfile />} />
+            <Route path="resume-builder" element={<ResumeBuilder />} />
+            <Route path="resume-analyzer" element={<ResumeAnalyzer />} />
+            <Route path="companies" element={<CompanyListing />} />
+            <Route path="companies/:id" element={<CompanyDetails />} />
+            <Route path="jobs" element={<Jobs />} />
+            <Route path="applications" element={<Applications />} />
+            <Route path="admit-card/:id" element={<AdmitCard />} />
+            <Route path="attendance" element={<Attendance />} />
+            <Route path="notifications" element={<Notifications />} />
+            <Route path="events" element={<Events />} />
+            <Route path="certificates" element={<Certificates />} />
+            <Route path="feedback" element={<Feedback />} />
+            <Route path="settings" element={<Settings />} />
+            <Route path="help" element={<HelpSupport />} />
+            <Route path="queue" element={<StudentLiveQueue />} />
+            <Route path="jobfests" element={<StudentBrowseJobFests />} />
+          </Route>
+
+          {/* Recruiter Routes wrapped in MainLayout */}
+          <Route path="/recruiter" element={<AuthGuard allowedRoles={['company']}><MainLayout /></AuthGuard>}>
+            <Route path="dashboard" element={<RecruiterDashboard />} />
+            <Route path="profile" element={<CompanyProfileSetup />} />
+            <Route path="jobs" element={<JobManagement />} />
+            <Route path="applicants" element={<ApplicantManagement />} />
+            <Route path="interviews" element={<InterviewManagement />} />
+            <Route path="shortlisted" element={<ShortlistedCandidates />} />
+            <Route path="attendance" element={<RecruiterAttendance />} />
+            <Route path="notifications" element={<RecruiterNotifications />} />
+            <Route path="reports" element={<ReportsAnalytics />} />
+            <Route key="recruiter-events" path="events" element={<RecruiterEvents />} />
+            <Route path="feedback" element={<RecruiterFeedback />} />
+            <Route path="settings" element={<RecruiterSettings />} />
+            <Route path="help" element={<RecruiterHelp />} />
+            <Route path="queue" element={<QueueDashboard />} />
+            <Route path="jobfests" element={<RecruiterBrowseJobFests />} />
+          </Route>
+
+          {/* Admin Routes wrapped in MainLayout */}
+          <Route path="/admin" element={<AuthGuard allowedRoles={['admin']}><MainLayout /></AuthGuard>}>
+            <Route path="dashboard" element={<AdminDashboard />} />
+            <Route path="students" element={<StudentManagement />} />
+            <Route path="recruiters" element={<RecruiterManagement />} />
+            <Route path="companies" element={<CompanyManagement />} />
+            <Route path="jobs" element={<AdminJobManagement />} />
+            <Route path="applications" element={<ApplicationsManagement />} />
+            <Route path="attendance" element={<AttendanceManagement />} />
+            <Route path="events" element={<EventsManagement />} />
+            <Route path="notifications" element={<NotificationsManagement />} />
+            <Route path="feedback" element={<FeedbackManagement />} />
+            <Route path="reports" element={<AdminReportsAnalytics />} />
+            <Route path="settings" element={<SystemSettings />} />
+            <Route path="logs" element={<ActivityLogs />} />
+            <Route path="help" element={<AdminHelpSupport />} />
+            <Route path="organizers" element={<OrganizerManagement />} />
+            <Route path="jobfests" element={<JobFestApprovals />} />
+          </Route>
+
+          {/* Organizer Routes wrapped in MainLayout */}
+          <Route path="/organizer" element={<AuthGuard allowedRoles={['organizer']}><MainLayout /></AuthGuard>}>
+            <Route path="dashboard" element={<OrganizerDashboard />} />
+            <Route path="jobfests" element={<MyJobFests />} />
+            <Route path="settings" element={<OrganizerProfileSettings />} />
+          </Route>
+        </Routes>
+      </AnimatePresence>
+
+      <ToastContainer
+        position="top-right"
+        autoClose={3000}
+        hideProgressBar={false}
+        newestOnTop
+        closeOnClick
+        rtl={false}
+        pauseOnFocusLoss
+        draggable
+        pauseOnHover
+        theme="colored"
+      />
+    </div>
+  );
+}
+
+export default App;
