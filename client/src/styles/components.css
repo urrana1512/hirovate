@@ -1,0 +1,194 @@
+/* ==========================================================
+   HIROVATE UI PRIMITIVES (Cards, Buttons, Forms, Tables, Modals)
+   ========================================================== */
+
+/* Surface Cards */
+.premium-card,
+.hv-card {
+  background-color: var(--hv-card);
+  color: var(--hv-text-primary);
+  border: 1px solid var(--hv-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--hv-shadow-sm);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-normal), transform var(--transition-normal);
+}
+
+.premium-card:hover,
+.hv-card-interactive:hover {
+  border-color: color-mix(in srgb, var(--hv-accent) 45%, var(--hv-border));
+  box-shadow: var(--hv-shadow-md);
+}
+
+.hv-card-elevated {
+  background-color: var(--hv-elevated);
+  border: 1px solid var(--hv-border);
+  border-radius: var(--radius-md);
+}
+
+/* Buttons */
+.btn {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  border-radius: var(--radius-sm);
+  transition: all var(--transition-fast);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+}
+
+.btn-primary,
+.btn-public-primary {
+  background-color: var(--hv-accent) !important;
+  border-color: var(--hv-accent) !important;
+  color: var(--hv-accent-text) !important;
+  font-weight: 600;
+}
+
+.btn-primary:hover,
+.btn-primary:focus,
+.btn-public-primary:hover,
+.btn-public-primary:focus {
+  background-color: var(--hv-accent-hover) !important;
+  border-color: var(--hv-accent-hover) !important;
+  color: var(--hv-accent-text) !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--hv-accent) 28%, transparent);
+}
+
+.btn-accent {
+  background-color: var(--hv-secondary) !important;
+  border-color: var(--hv-secondary) !important;
+  color: #090B0E !important;
+  font-weight: 600;
+}
+
+[data-theme='light'] .btn-accent {
+  color: #FFFFFF !important;
+}
+
+.btn-accent:hover,
+.btn-accent:focus {
+  background-color: var(--accent-hover) !important;
+  border-color: var(--accent-hover) !important;
+  transform: translateY(-1px);
+}
+
+.btn-outline-primary,
+.btn-public-outline {
+  background-color: transparent !important;
+  border: 1px solid var(--hv-border) !important;
+  color: var(--hv-text-primary) !important;
+}
+
+.btn-outline-primary:hover,
+.btn-public-outline:hover {
+  border-color: var(--hv-accent) !important;
+  background-color: var(--hv-accent-soft) !important;
+  color: var(--hv-accent) !important;
+}
+
+.btn-outline-secondary,
+.btn-light {
+  background-color: var(--hv-elevated) !important;
+  border: 1px solid var(--hv-border) !important;
+  color: var(--hv-text-primary) !important;
+}
+
+.btn-outline-secondary:hover,
+.btn-light:hover {
+  background-color: var(--hv-hover-bg) !important;
+  border-color: var(--hv-text-secondary) !important;
+}
+
+.btn-public-outline-white {
+  background-color: transparent !important;
+  border: 1px solid var(--hv-border) !important;
+  color: var(--hv-text-primary) !important;
+}
+
+.btn-public-outline-white:hover {
+  background-color: var(--hv-elevated) !important;
+  border-color: var(--hv-accent) !important;
+  color: var(--hv-accent) !important;
+}
+
+/* Forms & Inputs */
+.form-control,
+.form-select,
+.input-group-text {
+  background-color: var(--hv-elevated) !important;
+  border: 1px solid var(--hv-border) !important;
+  color: var(--hv-text-primary) !important;
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
+  min-height: var(--input-height);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+textarea.form-control {
+  min-height: 96px;
+}
+
+.form-control-sm,
+.form-select-sm {
+  min-height: 34px;
+  font-size: 0.8125rem;
+}
+
+.form-control::placeholder {
+  color: var(--hv-text-secondary) !important;
+  opacity: 0.75;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--hv-accent) !important;
+  box-shadow: 0 0 0 3px var(--hv-accent-soft) !important;
+  background-color: var(--hv-elevated) !important;
+  color: var(--hv-text-primary) !important;
+}
+
+.form-label {
+  color: var(--hv-text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  margin-bottom: 0.35rem;
+}
+
+/* Tables */
+.table {
+  color: var(--hv-text-primary);
+  margin-bottom: 0;
+  border-color: var(--hv-border);
+}
+
+.table thead th {
+  background-color: var(--hv-elevated) !important;
+  color: var(--hv-text-secondary) !important;
+  font-size: 0.75rem !important;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--hv-border) !important;
+  white-space: nowrap;
+}
+
+.table tbody td {
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--hv-border-subtle) !important;
+  vertical-align: middle;
+  font-size: 0.875rem;
+  color: var(--hv-text-primary);
+}
+
+.table-hover tbody tr:hover {
+  background-color: var(--hv-hover-bg) !important;
+}
+
+/* Modals & Dropdowns */
+.modal-content {
+  background-color: var(--hv-card) !important;
+  border: 1px solid var(--hv-border) !important;
+  border-radius: var(--radius-lg) !important;
