@@ -1,0 +1,86 @@
+/* ==========================================================
+   HIROVATE DUAL THEME SYSTEM (Dark Primary + Light White)
+   ========================================================== */
+
+:root,
+[data-theme='dark'] {
+  --hv-bg: #090B0E;
+  --hv-sidebar: #0D1014;
+  --hv-card: #14181E;
+  --hv-elevated: #1A1F26;
+  --hv-text-primary: #F4F5F7;
+  --hv-text-secondary: #969DA8;
+  --hv-border: #292F38;
+  --hv-border-subtle: rgba(41, 47, 56, 0.65);
+
+  --hv-accent: #B8F36B;
+  --hv-accent-hover: #a7e655;
+  --hv-accent-text: #090B0E;
+  --hv-accent-soft: rgba(184, 243, 107, 0.12);
+
+  --hv-secondary: #83D9C2;
+  --hv-secondary-soft: rgba(131, 217, 194, 0.12);
+
+  --hv-info: #8CB9FF;
+  --hv-info-soft: rgba(140, 185, 255, 0.12);
+
+  --hv-warning: #F3C779;
+  --hv-warning-soft: rgba(243, 199, 121, 0.12);
+
+  --hv-danger: #F18D91;
+  --hv-danger-soft: rgba(241, 141, 145, 0.12);
+
+  --hv-success: #B8F36B;
+  --hv-success-soft: rgba(184, 243, 107, 0.12);
+
+  --hv-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --hv-shadow-md: 0 6px 16px rgba(0, 0, 0, 0.45);
+  --hv-shadow-lg: 0 16px 36px rgba(0, 0, 0, 0.55);
+  --hv-hover-bg: rgba(255, 255, 255, 0.04);
+  --hv-grid-line: rgba(255, 255, 255, 0.035);
+  --hv-backdrop: rgba(5, 7, 10, 0.72);
+  --hv-skeleton-base: #1A1F26;
+  --hv-skeleton-shine: #242A34;
+
+  /* Backward-compatible semantic aliases */
+  --bg-color: var(--hv-bg);
+  --surface-color: var(--hv-card);
+  --text-main: var(--hv-text-primary);
+  --text-muted: var(--hv-text-secondary);
+  --primary-color: var(--hv-accent);
+  --primary-dark: var(--hv-accent-hover);
+  --primary-light: var(--hv-accent-soft);
+  --accent-color: var(--hv-secondary);
+  --accent-hover: #6ccab0;
+  --success-color: var(--hv-secondary);
+  --warning-color: var(--hv-warning);
+  --danger-color: var(--hv-danger);
+  --info-color: var(--hv-info);
+
+  --public-primary: #0D1014;
+  --public-secondary: #F4F5F7;
+  --public-neutral: #292F38;
+  --public-accent: #B8F36B;
+
+  --shadow-sm: var(--hv-shadow-sm);
+  --shadow-md: var(--hv-shadow-md);
+  --shadow-lg: var(--hv-shadow-lg);
+  --shadow-hover: var(--hv-shadow-md);
+
+  /* Bootstrap 5.3 variable bridge */
+  --bs-body-bg: var(--hv-bg);
+  --bs-body-color: var(--hv-text-primary);
+  --bs-secondary-color: var(--hv-text-secondary);
+  --bs-border-color: var(--hv-border);
+  --bs-card-bg: var(--hv-card);
+  --bs-card-border-color: var(--hv-border);
+  --bs-modal-bg: var(--hv-card);
+  --bs-modal-border-color: var(--hv-border);
+  --bs-dropdown-bg: var(--hv-elevated);
+  --bs-dropdown-border-color: var(--hv-border);
+  --bs-dropdown-link-color: var(--hv-text-primary);
+  --bs-dropdown-link-hover-bg: var(--hv-hover-bg);
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--hv-text-primary);
+  --bs-table-border-color: var(--hv-border);
+  --bs-table-hover-bg: var(--hv-hover-bg);
