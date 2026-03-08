@@ -1,0 +1,63 @@
+/* ==========================================================
+   HIROVATE RESPONSIVE, PRINT & REDUCED-MOTION RULES
+   ========================================================== */
+
+@media (max-width: 992px) {
+  .table thead th,
+  .table tbody td {
+    padding: 0.65rem 0.75rem;
+    font-size: 0.8125rem;
+  }
+}
+
+@media (max-width: 576px) {
+  body {
+    font-size: 0.875rem;
+  }
+
+  .fs-meta, small, .small {
+    font-size: 0.75rem;
+  }
+
+  .hv-kpi-card {
+    padding: 1rem;
+  }
+}
+
+/* Reduced Motion Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Print Styles (Admit Card & I-Card) */
+@media print {
+  .no-print,
+  .sidebar,
+  .top-navbar {
+    display: none !important;
+  }
+
+  .main-layout,
+  .main-wrapper,
+  .main-content {
+    height: auto !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #17191E !important;
+  }
+
+  .print-container {
+    box-shadow: none !important;
+    border: 1px solid #E5E8ED !important;
+    background: #ffffff !important;
+    color: #17191E !important;
+  }
+}
