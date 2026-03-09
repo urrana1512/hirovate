@@ -192,3 +192,198 @@ textarea.form-control {
   background-color: var(--hv-card) !important;
   border: 1px solid var(--hv-border) !important;
   border-radius: var(--radius-lg) !important;
+  color: var(--hv-text-primary) !important;
+  box-shadow: var(--hv-shadow-lg) !important;
+}
+
+.modal-header,
+.modal-footer {
+  border-color: var(--hv-border) !important;
+}
+
+[data-theme='dark'] .btn-close {
+  filter: invert(1) grayscale(100%) brightness(180%);
+}
+
+.dropdown-menu {
+  background-color: var(--hv-elevated) !important;
+  border: 1px solid var(--hv-border) !important;
+  border-radius: var(--radius-md) !important;
+  box-shadow: var(--hv-shadow-lg) !important;
+  padding: 0.4rem !important;
+}
+
+.dropdown-item {
+  color: var(--hv-text-primary) !important;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  padding: 0.5rem 0.75rem;
+}
+
+.dropdown-item:hover {
+  background-color: var(--hv-hover-bg) !important;
+}
+
+/* Nav Tabs & Pills */
+.nav-tabs {
+  border-bottom: 1px solid var(--hv-border) !important;
+}
+
+.nav-tabs .nav-link {
+  color: var(--hv-text-secondary) !important;
+  border: none !important;
+  border-bottom: 2px solid transparent !important;
+  background: transparent !important;
+  font-size: 0.875rem;
+  padding: 0.75rem 1rem;
+}
+
+.nav-tabs .nav-link.active {
+  color: var(--hv-accent) !important;
+  border-bottom-color: var(--hv-accent) !important;
+}
+
+.nav-pills .nav-link {
+  color: var(--hv-text-secondary) !important;
+  background-color: var(--hv-elevated) !important;
+  border: 1px solid var(--hv-border);
+}
+
+.nav-pills .nav-link.active {
+  background-color: var(--hv-accent-soft) !important;
+  color: var(--hv-accent) !important;
+  border-color: var(--hv-accent) !important;
+}
+
+/* Progress Bars */
+.progress {
+  background-color: var(--hv-elevated) !important;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.progress-bar {
+  background-color: var(--hv-accent);
+}
+
+/* Public Utility Classes Refactored to Dual-Theme Editorial Palette */
+.bg-public-dark {
+  background-color: var(--hv-sidebar) !important;
+  color: var(--hv-text-primary) !important;
+  border-color: var(--hv-border) !important;
+}
+
+.bg-public-beige {
+  background-color: var(--hv-elevated) !important;
+}
+
+.bg-public-beige-full {
+  background-color: var(--hv-card) !important;
+}
+
+.text-public-primary {
+  color: var(--hv-text-primary) !important;
+}
+
+.text-public-accent {
+  color: var(--hv-accent) !important;
+}
+
+.text-public-secondary {
+  color: var(--hv-text-primary) !important;
+}
+
+.badge-public-sage {
+  background-color: var(--hv-elevated) !important;
+  color: var(--hv-text-secondary) !important;
+  border: 1px solid var(--hv-border) !important;
+}
+
+.badge-public-accent {
+  background-color: var(--hv-accent) !important;
+  color: var(--hv-accent-text) !important;
+}
+
+.hover-lift,
+.hover-lift-public {
+  transition: transform var(--transition-fast), box-shadow var(--transition-normal), border-color var(--transition-fast);
+}
+
+.hover-lift:hover,
+.hover-lift-public:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--hv-shadow-md);
+}
+
+/* Hero Grid Pattern (Clean Charcoal/Light Editorial Grid) */
+.hero-grid-pattern {
+  position: relative;
+  background-color: var(--hv-bg);
+  background-image:
+    linear-gradient(var(--hv-grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--hv-grid-line) 1px, transparent 1px);
+  background-size: 48px 48px;
+  background-position: center top;
+  overflow: hidden;
+}
+
+.hero-grid-pattern::before {
+  content: '';
+  position: absolute;
+  top: -15%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 90%;
+  height: 75%;
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--hv-accent) 14%, transparent) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.hero-grid-pattern::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 140px;
+  background: linear-gradient(to bottom, transparent 0%, var(--hv-bg) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Subtle KPI Accent Strip */
+.hv-kpi-card {
+  background-color: var(--hv-card);
+  border: 1px solid var(--hv-border);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem;
+  transition: border-color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-normal);
+}
+
+.hv-kpi-card:hover {
+  border-color: color-mix(in srgb, var(--hv-accent) 50%, var(--hv-border));
+  transform: translateY(-2px);
+  box-shadow: var(--hv-shadow-md);
+}
+
+.hv-icon-box {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Toastify Dark/Light alignment */
+.Toastify__toast-theme--colored.Toastify__toast--default,
+.Toastify__toast {
+  background-color: var(--hv-elevated) !important;
+  color: var(--hv-text-primary) !important;
+  border: 1px solid var(--hv-border);
+  border-radius: var(--radius-md) !important;
+  font-family: var(--font-sans) !important;
+  font-size: 0.875rem !important;
+}
