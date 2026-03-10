@@ -99,3 +99,105 @@ html[data-theme='dark'] .logo-light-only {
 .text-success { color: var(--hv-secondary) !important; }
 .text-info { color: var(--hv-info) !important; }
 .text-warning { color: var(--hv-warning) !important; }
+.text-danger { color: var(--hv-danger) !important; }
+
+.bg-white,
+.card {
+  background-color: var(--hv-card) !important;
+  color: var(--hv-text-primary) !important;
+  border-color: var(--hv-border) !important;
+}
+
+.bg-light,
+.table-light,
+.list-group-item {
+  background-color: var(--hv-elevated) !important;
+  color: var(--hv-text-primary) !important;
+  border-color: var(--hv-border) !important;
+}
+
+.border,
+.border-top,
+.border-bottom,
+.border-start,
+.border-end {
+  border-color: var(--hv-border) !important;
+}
+
+.border-dashed {
+  border-style: dashed !important;
+}
+
+/* Soft semantic backgrounds previously undefined in Bootstrap */
+.bg-primary-light {
+  background-color: var(--hv-accent-soft) !important;
+  color: var(--hv-accent) !important;
+}
+.bg-success-light {
+  background-color: var(--hv-secondary-soft) !important;
+  color: var(--hv-secondary) !important;
+}
+.bg-info-light {
+  background-color: var(--hv-info-soft) !important;
+  color: var(--hv-info) !important;
+}
+.bg-warning-light {
+  background-color: var(--hv-warning-soft) !important;
+  color: var(--hv-warning) !important;
+}
+.bg-danger-light {
+  background-color: var(--hv-danger-soft) !important;
+  color: var(--hv-danger) !important;
+}
+.bg-secondary-light {
+  background-color: var(--hv-elevated) !important;
+  color: var(--hv-text-secondary) !important;
+}
+
+/* Alerts in dark/light */
+.alert {
+  border: 1px solid var(--hv-border);
+  border-radius: var(--radius-md);
+}
+.alert-primary {
+  background-color: var(--hv-accent-soft);
+  color: var(--hv-text-primary);
+  border-color: var(--hv-accent);
+}
+.alert-warning {
+  background-color: var(--hv-warning-soft);
+  color: var(--hv-text-primary);
+  border-color: var(--hv-warning);
+}
+.alert-info {
+  background-color: var(--hv-info-soft);
+  color: var(--hv-text-primary);
+  border-color: var(--hv-info);
+}
+.alert-danger {
+  background-color: var(--hv-danger-soft);
+  color: var(--hv-text-primary);
+  border-color: var(--hv-danger);
+}
+.alert-success {
+  background-color: var(--hv-secondary-soft);
+  color: var(--hv-text-primary);
+  border-color: var(--hv-secondary);
+}
+
+/* Blinking Typewriter Cursor & Subtle Status Pulse */
+@keyframes hvBlink {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0; }
+}
+.animate-blink {
+  animation: hvBlink 1s step-end infinite;
+}
+
+@keyframes hvPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+.animate-pulse {
+  animation: hvPulse 2s ease-in-out infinite;
+}
