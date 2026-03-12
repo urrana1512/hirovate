@@ -84,3 +84,89 @@
   --bs-table-color: var(--hv-text-primary);
   --bs-table-border-color: var(--hv-border);
   --bs-table-hover-bg: var(--hv-hover-bg);
+  --bs-tertiary-bg: var(--hv-elevated);
+}
+
+[data-theme='light'] {
+  --hv-bg: #F5F6F8;
+  --hv-sidebar: #FFFFFF;
+  --hv-card: #FFFFFF;
+  --hv-elevated: #F0F2F5;
+  --hv-text-primary: #17191E;
+  --hv-text-secondary: #737984;
+  --hv-border: #E5E8ED;
+  --hv-border-subtle: rgba(229, 232, 237, 0.8);
+
+  --hv-accent: #527F25;
+  --hv-accent-hover: #42681d;
+  --hv-accent-text: #FFFFFF;
+  --hv-accent-soft: rgba(82, 127, 37, 0.1);
+
+  --hv-secondary: #168C73;
+  --hv-secondary-soft: rgba(22, 140, 115, 0.1);
+
+  --hv-info: #3478CE;
+  --hv-info-soft: rgba(52, 120, 206, 0.1);
+
+  --hv-warning: #B7791F;
+  --hv-warning-soft: rgba(183, 121, 31, 0.1);
+
+  --hv-danger: #D64C54;
+  --hv-danger-soft: rgba(214, 76, 84, 0.1);
+
+  --hv-success: #527F25;
+  --hv-success-soft: rgba(82, 127, 37, 0.1);
+
+  --hv-shadow-sm: 0 1px 2px rgba(23, 25, 30, 0.04);
+  --hv-shadow-md: 0 6px 16px rgba(23, 25, 30, 0.06);
+  --hv-shadow-lg: 0 16px 32px rgba(23, 25, 30, 0.09);
+  --hv-hover-bg: rgba(23, 25, 30, 0.03);
+  --hv-grid-line: rgba(23, 25, 30, 0.045);
+  --hv-backdrop: rgba(15, 18, 24, 0.45);
+  --hv-skeleton-base: #E5E8ED;
+  --hv-skeleton-shine: #F0F2F5;
+
+  /* Backward-compatible semantic aliases */
+  --bg-color: var(--hv-bg);
+  --surface-color: var(--hv-card);
+  --text-main: var(--hv-text-primary);
+  --text-muted: var(--hv-text-secondary);
+  --primary-color: var(--hv-accent);
+  --primary-dark: var(--hv-accent-hover);
+  --primary-light: var(--hv-accent-soft);
+  --accent-color: var(--hv-secondary);
+  --accent-hover: #11735e;
+  --success-color: var(--hv-secondary);
+  --warning-color: var(--hv-warning);
+  --danger-color: var(--hv-danger);
+  --info-color: var(--hv-info);
+
+  --public-primary: #17191E;
+  --public-secondary: #17191E;
+  --public-neutral: #E5E8ED;
+  --public-accent: #527F25;
+
+  --shadow-sm: var(--hv-shadow-sm);
+  --shadow-md: var(--hv-shadow-md);
+  --shadow-lg: var(--hv-shadow-lg);
+  --shadow-hover: var(--hv-shadow-md);
+
+  /* Bootstrap 5.3 variable bridge */
+  --bs-body-bg: var(--hv-bg);
+  --bs-body-color: var(--hv-text-primary);
+  --bs-secondary-color: var(--hv-text-secondary);
+  --bs-border-color: var(--hv-border);
+  --bs-card-bg: var(--hv-card);
+  --bs-card-border-color: var(--hv-border);
+  --bs-modal-bg: var(--hv-card);
+  --bs-modal-border-color: var(--hv-border);
+  --bs-dropdown-bg: var(--hv-card);
+  --bs-dropdown-border-color: var(--hv-border);
+  --bs-dropdown-link-color: var(--hv-text-primary);
+  --bs-dropdown-link-hover-bg: var(--hv-hover-bg);
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--hv-text-primary);
+  --bs-table-border-color: var(--hv-border);
+  --bs-table-hover-bg: var(--hv-hover-bg);
+  --bs-tertiary-bg: var(--hv-elevated);
+}
